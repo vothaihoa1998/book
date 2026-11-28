@@ -1,4 +1,3 @@
-import { getRequestContext } from "@/lib/request-context";
 import { getManga } from "@/lib/sources";
 import { imageProxyUrl } from "@/lib/types";
 
@@ -8,9 +7,8 @@ export async function GET(request: Request) {
     return Response.json({}, { status: 400 });
   }
 
-  const { identity } = await getRequestContext();
   const covers = await Promise.all(ids.map(async (id) => {
-    const manga = await getManga(id, identity);
+    const manga = await getManga(id);
     return [id, manga ? imageProxyUrl(manga.cover, manga.source, manga.coverProxyToken) : ""];
   }));
 
