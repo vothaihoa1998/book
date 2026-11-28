@@ -192,7 +192,7 @@ export default async function MangaDetailPage({ params, searchParams }: Props) {
             {manga.genres.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {manga.genres.slice(0, 8).map((genre) => (
-                  <Link key={genre} href={`/discover?genres=${encodeURIComponent(genre.toLowerCase())}`} className="rounded-md transition hover:ring-1 hover:ring-primary/40">
+                  <Link key={genre} href={`/?genres=${encodeURIComponent(genre.toLowerCase())}`} className="rounded-md transition hover:ring-1 hover:ring-primary/40">
                     <Badge>{genre}</Badge>
                   </Link>
                 ))}

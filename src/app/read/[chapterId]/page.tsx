@@ -79,7 +79,7 @@ function ChapterStatus({ title, children, mangaId }: { title: string; children: 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-6 sm:p-8">
         <h1 className="font-display text-4xl">{title}</h1>
         <div className="space-y-1 text-sm leading-6 text-muted-foreground">{children}</div>
-        <Link href={mangaId ? `/manga/${encodeURIComponent(mangaId)}` : "/discover"} className="mt-2 inline-block text-sm font-semibold text-primary hover:underline">
+        <Link href={mangaId ? `/manga/${encodeURIComponent(mangaId)}` : "/#explore"} className="mt-2 inline-block text-sm font-semibold text-primary hover:underline">
           {mangaId ? "← Về trang truyện" : "← Khám phá truyện"}
         </Link>
       </div>

@@ -14,9 +14,9 @@ type Tab = {
 
 const tabs: Tab[] = [
   { href: "/", label: "Trang chủ", icon: Home },
-  { href: "/discover", label: "Truyện", icon: Compass },
+  { href: "/", label: "Truyện", icon: Compass },
   { href: "/library", label: "Thư viện", icon: Library },
-  { href: "/discover#search", label: "Tìm kiếm", icon: Search },
+  { href: "/#explore", label: "Tìm kiếm", icon: Search },
   { href: "/profile", label: "Tôi", icon: UserRound },
 ];
 

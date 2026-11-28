@@ -50,6 +50,8 @@ export function ContinueReadingPill({ history, userId }: { history: (SavedReadin
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => {
           const cover = knownCovers.get(item.manga_id) ?? covers[item.manga_id];
+          const progress = Math.min(100, Math.max(0, Number.isFinite(item.scroll_percent) ? item.scroll_percent : 0));
+          const completed = progress === 100;
           return (
             <Link
               key={item.manga_id}
@@ -61,7 +63,21 @@ export function ContinueReadingPill({ history, userId }: { history: (SavedReadin
               </span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-sm font-semibold leading-snug">{item.title}</span>
-                <span className="mt-1.5 block text-xs text-muted-foreground">Trang {item.page_index + 1} · {Math.round(item.scroll_percent)}%</span>
+                <span className="mt-1.5 block text-xs text-muted-foreground">
+                  Trang {item.page_index + 1} · {Math.round(progress)}%
+                  {completed && <span className="font-medium text-primary"> · Đã đọc xong</span>}
+                </span>
+                <span
+                  role="progressbar"
+                  aria-label={`Tiến độ đọc ${item.title}`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress)}
+                  aria-valuetext={completed ? "Đã đọc xong" : `${Math.round(progress)}%`}
+                  className="mt-2 block h-1.5 overflow-hidden rounded-full bg-foreground/20"
+                >
+                  <span className={`block h-full rounded-full transition-[width] duration-300 ${completed ? "bg-primary" : "bg-white"}`} style={{ width: `${progress}%` }} />
+                </span>
               </span>
             </Link>
           );

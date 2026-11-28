@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { TextField } from "@/components/ui/primitives";
+import { discoverSearchHref } from "@/lib/search-links";
 import { cn } from "@/lib/utils";
 
 export function HeaderSearch({ className }: { className?: string }) {
@@ -14,7 +15,7 @@ export function HeaderSearch({ className }: { className?: string }) {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const q = query.trim();
-    router.push(q ? `/discover?q=${encodeURIComponent(q)}` : "/discover");
+    router.push(discoverSearchHref(q));
   }
 
   // "/" focuses the search input — the visible "/" chip is a hint for this.

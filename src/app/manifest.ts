@@ -26,7 +26,7 @@ export default function manifest(): MetadataRoute.Manifest {
         name: "Khám phá truyện",
         short_name: "Khám phá",
         description: "Mở catalog truyện tranh InkRail.",
-        url: "/discover",
+        url: "/",
         icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
       },
       {

@@ -29,6 +29,7 @@ type InstantSearchProps = {
   onNavigate?: () => void;
   defaultQuery?: string;
   filters?: SearchFilterParams;
+  searchPath?: "/" | "/discover";
   limit?: number;
   inputClassName?: string;
   dropdownClassName?: string;
@@ -44,6 +45,7 @@ export function InstantSearch({
   onNavigate,
   defaultQuery = "",
   filters,
+  searchPath = "/",
   limit = 5,
   inputClassName,
   dropdownClassName,
@@ -166,7 +168,7 @@ export function InstantSearch({
     saveToHistory(q);
     setOpen(false);
     onNavigate?.();
-    router.push(discoverSearchHref(q, filters));
+    router.push(discoverSearchHref(q, filters, searchPath));
   }
 
   function clearHistory() {

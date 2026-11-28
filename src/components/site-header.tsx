@@ -14,7 +14,7 @@ import type { SupabaseBrowserEnv } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/discover", label: "Khám phá" },
+  { href: "/#explore", label: "Khám phá" },
   { href: "/library", label: "Thư viện" },
 ];
 

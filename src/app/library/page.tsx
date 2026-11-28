@@ -119,7 +119,7 @@ export default async function LibraryPage({ searchParams }: Props) {
 
       {total === 0 && errors.length === 0 && (
         <EmptyState title="Kệ đọc còn trống" icon={<Rows3 size={22} />} className="mt-10" action={(
-          <AppLinkButton href="/discover">
+          <AppLinkButton href="/#explore">
             Khám phá truyện
           </AppLinkButton>
         )}>

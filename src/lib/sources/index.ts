@@ -99,8 +99,8 @@ type SearchSource = "mangadex" | "otruyen" | "firecrawl";
 
 export const getHomeCollections = cache(async () => {
   const collections = [
-    { id: "completed", title: "Đã hoàn thành", href: "/discover?source=mangadex&language=vi&status=completed&sort=popular", status: "completed" as const, genres: [] as string[] },
-    { id: "romance", title: "Tình cảm", href: "/discover?source=mangadex&language=vi&genres=romance&sort=popular", status: "all" as const, genres: ["romance"] },
+    { id: "completed", title: "Đã hoàn thành", href: "/?source=mangadex&language=vi&status=completed&sort=popular", status: "completed" as const, genres: [] as string[] },
+    { id: "romance", title: "Tình cảm", href: "/?source=mangadex&language=vi&genres=romance&sort=popular", status: "all" as const, genres: ["romance"] },
   ];
   return Promise.all(collections.map(async (collection) => {
     const items = await cachedList("manga_cache", `home:collection:v1:${collection.id}`, "mangadex", 1800, async () => {
