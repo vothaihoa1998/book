@@ -2,10 +2,11 @@
 
 import { ArrowDownRight, ArrowLeft, ArrowRight, BookOpen, Grid2X2, List } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MangaCard } from "@/components/manga-card";
 import { MangaCover } from "@/components/manga-cover";
 import { SelectField } from "@/components/ui/select-field";
+import { homePageSize } from "@/lib/home-cards";
 import { relativeTime } from "@/lib/format-time";
 import { mangaFormatLabels, type MangaCardData, type MangaFormat } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -14,26 +15,15 @@ export function HomeCatalog({ initial }: { initial: MangaCardData[] }) {
   const [format, setFormat] = useState<MangaFormat | "all">("all");
   const [grid, setGrid] = useState(false);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(6);
-  useEffect(() => {
-    const viewport = matchMedia("(max-width: 639px)");
-    const resize = () => setPageSize(viewport.matches ? 3 : 6);
-    const frame = requestAnimationFrame(resize);
-    viewport.addEventListener("change", resize);
-    return () => {
-      cancelAnimationFrame(frame);
-      viewport.removeEventListener("change", resize);
-    };
-  }, []);
   const [archive, setArchive] = useState<MangaCardData[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const recent = archive ?? initial;
   const formats = Object.keys(mangaFormatLabels) as MangaFormat[];
   const matches = format === "all" ? recent : recent.filter((item) => item.format === format);
-  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+  const pages = Math.max(1, Math.ceil(matches.length / homePageSize));
   const activePage = Math.min(page, pages);
-  const shown = matches.slice((activePage - 1) * pageSize, activePage * pageSize);
+  const shown = matches.slice((activePage - 1) * homePageSize, activePage * homePageSize);
 
   async function loadArchive() {
     if (archive || loading) return;
@@ -58,7 +48,7 @@ export function HomeCatalog({ initial }: { initial: MangaCardData[] }) {
       return;
     }
     const items = await loadArchive();
-    if (items && items.filter((item) => format === "all" || item.format === format).length > activePage * pageSize) {
+    if (items && items.filter((item) => format === "all" || item.format === format).length > activePage * homePageSize) {
       setPage(activePage + 1);
     }
   }
@@ -102,7 +92,7 @@ export function HomeCatalog({ initial }: { initial: MangaCardData[] }) {
             {loading ? "Đang tải truyện mới…" : "Chưa có truyện mới để hiển thị."}
           </p>
         ) : grid ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {shown.map((item, index) => <MangaCard key={item.id} manga={item} compact eager={index < 3} />)}
           </div>
         ) : (

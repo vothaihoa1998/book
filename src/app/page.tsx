@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ContinueReadingPill } from "@/components/continue-reading-pill";
 import { HomeCatalog } from "@/components/home-catalog";
 import { HomeRails } from "@/components/home-rails";
-import { toHomeCard } from "@/lib/home-cards";
+import { homePageSize, toHomeCard } from "@/lib/home-cards";
 import { filterHomeFeed, getContentPreferences } from "@/lib/content-preferences";
 import { latestHistoryByManga } from "@/lib/library";
 import { getHome, getManga } from "@/lib/sources";
@@ -50,7 +50,7 @@ export default async function HomePage() {
           </Link>
         ))}
       </nav>
-      <HomeCatalog initial={filterHomeFeed(home.recent, prefs).slice(0, 6).map(toHomeCard)} />
+      <HomeCatalog initial={filterHomeFeed(home.recent, prefs).slice(0, homePageSize).map(toHomeCard)} />
       <HomeRails />
     </main>
   );
