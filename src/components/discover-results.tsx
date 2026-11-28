@@ -51,28 +51,33 @@ export function DiscoverResults({ state, results, hasMore, total, searchPath = "
     return discoverSearchHref(next.q, next, searchPath);
   }
 
+  const filterButton = (
+    <button
+      type="button"
+      onClick={() => setFiltersOpen(true)}
+      className={cn(
+        "flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
+        activeCount > 0
+          ? "border-action bg-action text-action-foreground hover:bg-action-hover"
+          : "border-border bg-secondary text-foreground hover:bg-control-hover",
+      )}
+    >
+      <SlidersHorizontal size={15} /> Bộ lọc {activeCount > 0 && <span className="tabular-nums">· {activeCount}</span>}
+    </button>
+  );
+
   return (
     <>
-      <div id="search" className="mt-5 flex scroll-mt-20 items-center gap-2">
-        {showSearch && <InstantSearch key={q} className="min-w-0 flex-1" defaultQuery={q} filters={filters} searchPath={searchPath} placeholder="Tìm tên truyện" />}
-        <button
-          type="button"
-          onClick={() => setFiltersOpen(true)}
-          className={cn(
-            "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
-            activeCount > 0
-              ? "border-action bg-action text-action-foreground hover:bg-action-hover"
-              : "border-border bg-secondary text-foreground hover:bg-control-hover",
-            !showSearch && "ml-auto",
-          )}
-        >
-          <SlidersHorizontal size={15} /> Bộ lọc {activeCount > 0 && <span className="tabular-nums">· {activeCount}</span>}
-        </button>
-      </div>
+      {showSearch && (
+        <div id="search" className="mt-5 flex scroll-mt-20 items-center gap-2">
+          <InstantSearch key={q} className="min-w-0 flex-1" defaultQuery={q} filters={filters} searchPath={searchPath} placeholder="Tìm tên truyện" />
+          {filterButton}
+        </div>
+      )}
 
-      {activeCount > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border bg-card/60 px-3 py-2.5">
-          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Đang lọc</span>
+      {(activeCount > 0 || !showSearch) && (
+        <div id={!showSearch ? "search" : undefined} className={cn("mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border bg-card/60 px-3 py-2.5", !showSearch && "scroll-mt-20 md:flex-nowrap")}>
+          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{activeCount > 0 ? "Đang lọc" : "Danh mục"}</span>
           <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
             {format !== "all" && <FilterLink href={hrefFor({ format: "all", page: 1 })}>{mangaFormatLabels[format]}</FilterLink>}
             {language !== "all" && <FilterLink href={hrefFor({ language: "all", page: 1 })}>{LANGUAGES.find(([value]) => value === language)?.[1] ?? language}</FilterLink>}
@@ -86,8 +91,10 @@ export function DiscoverResults({ state, results, hasMore, total, searchPath = "
                 {DISCOVER_GENRES.find((option) => option.value === genre)?.label ?? genre}
               </FilterLink>
             ))}
+            {activeCount === 0 && !showSearch && <span className="px-2 py-1 text-xs text-muted-foreground">Tất cả truyện</span>}
           </div>
-          <Link href={discoverSearchHref(q, { view }, searchPath)} className="shrink-0 rounded-full px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-control-hover hover:text-foreground">Đặt lại</Link>
+          {activeCount > 0 && <Link href={discoverSearchHref(q, { view }, searchPath)} className="shrink-0 rounded-full px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-control-hover hover:text-foreground">Đặt lại</Link>}
+          {!showSearch && filterButton}
         </div>
       )}
 
