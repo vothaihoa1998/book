@@ -80,7 +80,7 @@ export function normalizeChapterLanguage(value: string | null | undefined) {
 export function searchCacheKey(params: NormalizedSearchParams) {
   const genres = params.genres.map((genre) => genre.toLowerCase()).sort().join("+") || "all";
   return [
-    "search:v4",
+    "search:v5",
     params.q.toLowerCase() || "home",
     params.source,
     params.status,

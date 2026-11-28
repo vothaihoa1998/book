@@ -7,7 +7,6 @@ import { PwaRegister } from "@/components/pwa-register";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/lib/seo";
-import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { absoluteUrl } from "@/lib/utils";
 import "./globals.css";
 
@@ -102,8 +101,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const supabaseEnv = getSupabasePublicEnv();
-
   return (
     <html lang="vi" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable} ${geistMono.variable}`}>
       <head>
@@ -154,7 +151,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Bỏ qua tới nội dung chính
         </a>
-        <SiteHeader supabaseEnv={supabaseEnv} />
+        <SiteHeader />
         <PageTransition>
           <div id="main-content">{children}</div>
         </PageTransition>

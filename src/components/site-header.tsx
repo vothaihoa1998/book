@@ -10,7 +10,6 @@ import { InstantSearch } from "@/components/instant-search";
 import { MobileSearchButton } from "@/components/mobile-search-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { IconLinkButton } from "@/components/ui/primitives";
-import type { SupabaseBrowserEnv } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -27,7 +26,7 @@ function getInitialHeaderAction(pathname: string): HeaderAction | null {
   return null;
 }
 
-export function SiteHeader({ className, supabaseEnv }: { className?: string; supabaseEnv: SupabaseBrowserEnv | null }) {
+export function SiteHeader({ className }: { className?: string }) {
   const pathname = usePathname();
   const [selectedAction, setSelectedAction] = useState<HeaderAction | null>(() => getInitialHeaderAction(pathname));
   const actionGroupRef = useRef<HTMLDivElement>(null);
@@ -145,7 +144,6 @@ export function SiteHeader({ className, supabaseEnv }: { className?: string; sup
             onSelect={() => setSelectedAction("theme")}
           />
           <AccountStatus
-            supabaseEnv={supabaseEnv}
             selected={selectedAction === "account"}
             onSelect={() => setSelectedAction("account")}
           />

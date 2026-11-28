@@ -1,62 +1,44 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { User } from "@supabase/supabase-js";
+import { usePathname } from "next/navigation";
 import { Check, UserRound } from "lucide-react";
 import Link from "next/link";
 import { IconLinkButton } from "@/components/ui/primitives";
-import { getBrowserSupabaseClient, type SupabaseBrowserEnv } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
-function getUserLabel(user: User) {
-  const name = user.user_metadata?.full_name || user.user_metadata?.name;
-  if (typeof name === "string" && name.trim()) return name.trim();
-  return user.email ?? "Tài khoản";
-}
-
-function getInitial(user: User) {
-  return getUserLabel(user).trim().charAt(0).toUpperCase() || "U";
-}
-
-export function AccountStatus({
-  supabaseEnv,
-  selected = false,
-  onSelect,
-}: {
-  supabaseEnv: SupabaseBrowserEnv | null;
+export function AccountStatus({ selected = false, onSelect }: {
   selected?: boolean;
   onSelect?: () => void;
 }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [ready, setReady] = useState(false);
-  const supabase = getBrowserSupabaseClient(supabaseEnv);
+  const pathname = usePathname();
+  const [label, setLabel] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!supabase) {
-      const timeoutId = window.setTimeout(() => setReady(true), 0);
-      return () => window.clearTimeout(timeoutId);
+    let request: AbortController | undefined;
+    function refresh() {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      void fetch("/api/me", { signal: controller.signal })
+        .then(async (response) => {
+          if (!response.ok) return;
+          const status = await response.json() as { signedIn: boolean; label: string | null };
+          if (!controller.signal.aborted) setLabel(status.signedIn ? status.label : null);
+        })
+        .catch(() => {});
     }
-
-    let mounted = true;
-
-    supabase.auth.getUser().then(({ data }) => {
-      if (!mounted) return;
-      setUser(data.user);
-      setReady(true);
-    });
-
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setReady(true);
-    });
-
+    refresh();
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("focus", refresh);
     return () => {
-      mounted = false;
-      listener.subscription.unsubscribe();
+      request?.abort();
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("focus", refresh);
     };
-  }, [supabase]);
+  }, [pathname]);
 
-  if (!ready || !user) {
+  if (!label) {
     return (
       <IconLinkButton
         href="/login"
@@ -69,7 +51,7 @@ export function AccountStatus({
         )}
         onClick={onSelect}
         data-header-action="account"
-        aria-label="Account"
+        aria-label="Tài khoản"
       >
         <UserRound size={16} />
       </IconLinkButton>
@@ -86,11 +68,11 @@ export function AccountStatus({
           ? "relative z-10 bg-transparent text-primary-foreground hover:bg-transparent hover:text-primary-foreground"
           : "text-muted-foreground hover:bg-secondary hover:text-foreground"
       }`}
-      aria-label={`Đã đăng nhập: ${getUserLabel(user)}`}
-      title={getUserLabel(user)}
+      aria-label={`Đã đăng nhập: ${label}`}
+      title={label}
     >
       <span className="grid size-6 place-items-center rounded-full bg-background font-code text-[10px] text-foreground">
-        {getInitial(user)}
+        {label.charAt(0).toUpperCase()}
       </span>
       <Check size={14} className="hidden sm:block" />
     </Link>

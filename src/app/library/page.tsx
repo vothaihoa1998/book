@@ -99,14 +99,14 @@ export default async function LibraryPage({ searchParams }: Props) {
         </div>
         <aside className="grid grid-cols-3 gap-2 rounded-[var(--radius-card)] border border-border bg-card p-3 text-center">
           <Stat label="Đang đọc" value={latestHistory.length} />
-          <Stat label="Bookmark" value={bookmarks.length} />
+          <Stat label="Đã lưu" value={bookmarks.length} />
           <Stat label="Theo dõi" value={follows.length} />
         </aside>
       </div>
 
       <nav className="scrollbar-none mt-8 flex gap-2 overflow-x-auto" aria-label="Chọn kệ đọc">
         <TabLink href="/library" active={activeTab === "history"} label="Đang đọc" count={latestHistory.length} />
-        <TabLink href="/library?tab=bookmarks" active={activeTab === "bookmarks"} label="Bookmark" count={bookmarks.length} />
+        <TabLink href="/library?tab=bookmarks" active={activeTab === "bookmarks"} label="Đã lưu" count={bookmarks.length} />
         <TabLink href="/library?tab=follows" active={activeTab === "follows"} label="Theo dõi" count={follows.length} />
       </nav>
 

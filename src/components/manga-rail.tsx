@@ -1,9 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { type Manga } from "@/lib/types";
+import { type MangaCardData } from "@/lib/types";
 import { MangaCard } from "./manga-card";
 
-export function MangaRail({ label, title, items, href }: { label?: string; title: string; items: Manga[]; href?: string }) {
+export function MangaRail({ label, title, items, href, showRating }: { label?: string; title: string; items: MangaCardData[]; href?: string; showRating?: boolean }) {
   if (!items.length) return null;
 
   return (
@@ -23,8 +23,8 @@ export function MangaRail({ label, title, items, href }: { label?: string; title
       </div>
       <div className="scrollbar-none -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:gap-4 md:mx-0 md:px-0">
         {items.map((manga, index) => (
-          <div key={`${manga.source}-${manga.sourceId}-${index}`} className="w-[120px] shrink-0 snap-start sm:w-[150px] md:w-[168px]">
-            <MangaCard manga={manga} compact />
+          <div key={`${manga.source}-${manga.id}-${index}`} className="w-[120px] shrink-0 snap-start sm:w-[150px] md:w-[168px]">
+            <MangaCard manga={manga} compact showRating={showRating} />
           </div>
         ))}
       </div>

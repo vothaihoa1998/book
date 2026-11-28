@@ -22,6 +22,7 @@ export type Manga = {
   slug: string;
   title: string;
   altTitles: string[];
+  originalTitle?: string;
   cover: string | null;
   author: string | null;
   status: MangaStatus;
@@ -39,6 +40,12 @@ export type Manga = {
   artist?: string;
   coverProxyToken?: string;
 };
+
+export type MangaCoverData = Pick<Manga, "title" | "source" | "cover" | "coverProxyToken">;
+
+export type MangaCardData = MangaCoverData & Pick<Manga,
+  "id" | "originalTitle" | "releaseYear" | "lastChapter" | "genres" | "rating" | "updatedAt" | "format"
+>;
 
 export type ReaderTheme = "warm-light" | "paper" | "sepia" | "graphite-dark" | "pure-black";
 

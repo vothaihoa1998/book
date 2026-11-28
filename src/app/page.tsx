@@ -2,18 +2,19 @@ import { Compass } from "lucide-react";
 import Link from "next/link";
 import { ContinueReadingPill } from "@/components/continue-reading-pill";
 import { HomeCatalog } from "@/components/home-catalog";
-import { MangaRail } from "@/components/manga-rail";
+import { HomeRails } from "@/components/home-rails";
+import { toHomeCard } from "@/lib/home-cards";
 import { filterHomeFeed, getContentPreferences } from "@/lib/content-preferences";
 import { latestHistoryByManga } from "@/lib/library";
-import { getHome, getHomeCollections, getManga } from "@/lib/sources";
+import { getHome, getManga } from "@/lib/sources";
 import { imageProxyUrl } from "@/lib/types";
 import { createServerSupabaseClient, getVerifiedUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [home, collections, prefs, user, supabase] = await Promise.all([
-    getHome(), getHomeCollections(), getContentPreferences(), getVerifiedUser(), createServerSupabaseClient(),
+  const [home, prefs, user, supabase] = await Promise.all([
+    getHome(), getContentPreferences(), getVerifiedUser(), createServerSupabaseClient(),
   ]);
   const history = user && supabase
     ? await supabase.from("reading_history").select("manga_id, chapter_id, page_index, scroll_percent, updated_at")
@@ -27,8 +28,8 @@ export default async function HomePage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-7 sm:px-6 md:pb-12 md:pt-10">
-      <header className="hidden flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-border pb-5">
-        <h1 className="font-display text-[2.9rem] font-medium leading-[0.88] tracking-tight sm:text-6xl">Kệ truyện</h1>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
+        <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">Tìm truyện để đọc</h1>
         <Link href="/discover" className="inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85">
           <Compass size={16} /> Khám phá
         </Link>
@@ -49,11 +50,8 @@ export default async function HomePage() {
           </Link>
         ))}
       </nav>
-      <HomeCatalog recent={filterHomeFeed(home.recent, prefs)} trending={filterHomeFeed(home.trending, prefs)} />
-      {collections.map((collection) => (
-        <MangaRail key={collection.id} title={collection.title} href={collection.href} items={filterHomeFeed(collection.items, prefs)} />
-      ))}
-
+      <HomeCatalog initial={filterHomeFeed(home.recent, prefs).slice(0, 6).map(toHomeCard)} />
+      <HomeRails />
     </main>
   );
 }

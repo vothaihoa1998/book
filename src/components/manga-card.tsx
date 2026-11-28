@@ -1,8 +1,9 @@
+import { Star } from "lucide-react";
 import Link from "next/link";
-import { type Manga } from "@/lib/types";
+import { type MangaCardData } from "@/lib/types";
 import { MangaCover } from "./manga-cover";
 
-export function MangaCard({ manga, compact = false, eager = false }: { manga: Manga; compact?: boolean; eager?: boolean }) {
+export function MangaCard({ manga, compact = false, eager = false, showRating = false }: { manga: MangaCardData; compact?: boolean; eager?: boolean; showRating?: boolean }) {
   const year = manga.releaseYear;
   const hasChapter = Boolean(manga.lastChapter && manga.lastChapter.trim());
   const hasYear = typeof year === "number";
@@ -28,6 +29,12 @@ export function MangaCard({ manga, compact = false, eager = false }: { manga: Ma
         <h3 className="line-clamp-2 break-words font-ui text-[13px] font-medium leading-snug text-foreground sm:text-sm">
           {manga.title}
         </h3>
+        {manga.originalTitle && <p className="line-clamp-1 text-xs text-muted-foreground">{manga.originalTitle}</p>}
+        {showRating && manga.rating !== null && (
+          <p className="flex items-center gap-1 text-xs font-semibold tabular-nums text-primary">
+            <Star size={13} fill="currentColor" aria-hidden="true" /> {manga.rating.toFixed(1)}/10
+          </p>
+        )}
         {manga.genres.length > 0 && !compact && (
           <p className="line-clamp-1 text-[11px] uppercase tracking-wide text-muted-foreground">
             {manga.genres.slice(0, 2).join(" · ")}

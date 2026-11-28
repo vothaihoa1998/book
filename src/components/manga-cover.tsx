@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { BookOpen } from "lucide-react";
-import { imageProxyUrl, type Manga } from "@/lib/types";
+import { imageProxyUrl, type MangaCoverData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function MangaCover({
@@ -11,7 +11,7 @@ export function MangaCover({
   className,
   topBadgeContent,
 }: {
-  manga: Manga;
+  manga: MangaCoverData;
   priority?: boolean;
   eager?: boolean;
   decorative?: boolean;

@@ -12,6 +12,7 @@ import {
   getMangaDex,
   getMangaDexChapter,
   getMangaDexChapters,
+  getMangaDexRatings,
   getPopularMangaDex,
   getRecentMangaDex,
   searchMangaDex,
@@ -56,7 +57,7 @@ async function cachedList<T>(
 }
 
 export const getHome = cache(async (): Promise<HomePayload> => {
-  const key = "home:v2";
+  const key = "home:v3";
   const cached = await readCache<HomePayload>("manga_cache", key);
   if (cached) return withHomeImageTokens(cached);
 
@@ -79,7 +80,9 @@ export const getHome = cache(async (): Promise<HomePayload> => {
     recent: recentItems,
     errors,
   };
-  if (!errors.length) await writeCache("manga_cache", key, "mixed", payload as unknown as Json, 60 * 30);
+  if (recentItems.length || trending.length) {
+    await writeCache("manga_cache", key, "mixed", payload as unknown as Json, errors.length ? 120 : 600);
+  }
   return withHomeImageTokens(payload);
 });
 
@@ -95,6 +98,18 @@ async function withHomeImageTokens(payload: HomePayload): Promise<HomePayload> {
   };
 }
 
+export const getTopRatedManga = cache(async () => {
+  const items = await cachedList("manga_cache", "home:rated:v1", "mangadex", 900, async () => {
+    const candidates = (await searchMangaDex("", { language: "vi", sort: "rating", limit: 24 })).results;
+    const ratings = await getMangaDexRatings(candidates.map((item) => item.sourceId));
+    return candidates.flatMap((item) => {
+      const rating = ratings[item.sourceId];
+      return rating === undefined ? [] : [{ ...item, rating }];
+    }).sort((first, second) => second.rating - first.rating);
+  });
+  return (await filterRemovedManga(items)).map(withMangaImageToken);
+});
+
 type SearchSource = "mangadex" | "otruyen" | "firecrawl";
 
 export const getHomeCollections = cache(async () => {
@@ -103,7 +118,7 @@ export const getHomeCollections = cache(async () => {
     { id: "romance", title: "Tình cảm", href: "/discover?source=mangadex&language=vi&genres=romance&sort=popular", status: "all" as const, genres: ["romance"] },
   ];
   return Promise.all(collections.map(async (collection) => {
-    const items = await cachedList("manga_cache", `home:collection:v1:${collection.id}`, "mangadex", 1800, async () => {
+    const items = await cachedList("manga_cache", `home:collection:v2:${collection.id}`, "mangadex", 1800, async () => {
       const result = await searchMangaDex("", {
         status: collection.status,
         genres: collection.genres,
@@ -225,7 +240,7 @@ export const getManga = cache(async (id: string) => {
   let manga: Manga | null = null;
 
   if (parsed.source === "mangadex") {
-    manga = await cachedMaybe("manga_cache", `manga:v2:mangadex:${parsed.sourceId}`, "mangadex", 60 * 60 * 24, () =>
+    manga = await cachedMaybe("manga_cache", `manga:v3:mangadex:${parsed.sourceId}`, "mangadex", 60 * 60 * 24, () =>
       withFallback(getMangaDex(parsed.sourceId), null),
     );
   }

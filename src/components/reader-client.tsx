@@ -26,6 +26,11 @@ import {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+function directPageUrl(source: Chapter["source"], value: string) {
+  return source === "mangadex" && /^https:\/\/(?:[a-z0-9-]+\.)+mangadex\.network\/(?:data|data-saver)\//i.test(value)
+    ? value : undefined;
+}
+
 const directions = { vertical: "Tự động", "horizontal-ltr": "Trái sang phải", "horizontal-rtl": "Phải sang trái" };
 
 type ReaderProps = {
@@ -73,7 +78,13 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
   const [prefsSaved, setPrefsSaved] = useState(true);
   const [ready, setReady] = useState(false);
   const [narrow, setNarrow] = useState(false);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(() => resume ? Math.max(0, Math.min(total - 1, syncedPosition?.pageIndex ?? 0)) : 0);
+  const [zoomOverride, setZoomOverride] = useState<number | null>(null);
+  const defaultZoom = narrow ? 100 : 85;
+  const zoom = zoomOverride ?? defaultZoom;
+  const changeZoom = useCallback((delta: number) => {
+    setZoomOverride((current) => Math.min(200, Math.max(50, (current ?? defaultZoom) + delta)));
+  }, [defaultZoom]);
   const [pageTurn, setPageTurn] = useState<"forward" | "backward" | null>(null);
   const [showControls, setShowControls] = useState(true);
   const [panel, setPanel] = useState<"chapters" | "settings" | "actions" | "jump" | null>(null);
@@ -139,7 +150,7 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
   const next = preferredChapter(groups[currentGroup + 1], chapter);
   const pageUrls = useMemo(() => chapter.pages.map((image) => imageProxyUrl(image.url, chapter.source, image.proxyToken)), [chapter]);
   const seriesHref = `/manga/${encodeURIComponent(manga.id)}?lang=${encodeURIComponent(chapter.language)}#chapters`;
-  const pagesToShow = strip ? chapter.pages : chapter.pages.slice(start, end);
+  const pagesToShow = !ready ? chapter.pages.slice(page, page + 1) : strip ? chapter.pages : chapter.pages.slice(start, end);
 
   useEffect(() => {
     type Connection = {
@@ -166,13 +177,14 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
     for (let index = end; index < Math.min(total, end + prefetchCount); index += 1) {
       const image = new Image();
       image.decoding = "async";
-      image.src = pageUrls[index];
+      image.referrerPolicy = "no-referrer";
+      image.src = directPageUrl(chapter.source, chapter.pages[index].url) ?? pageUrls[index];
       preloaded.push(image);
     }
     return () => {
       for (const image of preloaded) image.removeAttribute("src");
     };
-  }, [end, pageUrls, prefetchCount, ready, strip, total]);
+  }, [chapter, end, pageUrls, prefetchCount, ready, strip, total]);
 
   useEffect(() => {
     const viewport = window.matchMedia("(max-width: 767px)");
@@ -472,22 +484,41 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
     record(position);
   }, [jumpToStripPage, page, prefs.reduceMotion, ready, record, step, strip, total]);
 
+  const toggleFullscreen = useCallback(() => {
+    const toggle = document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
+    if (!toggle) setNotice("Thiết bị chưa hỗ trợ toàn màn hình.");
+    else void toggle.catch(() => setNotice("Không mở được toàn màn hình."));
+  }, []);
+
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || panel ||
         (event.target instanceof HTMLElement && event.target.closest("button, a, input, textarea, select, [contenteditable]"))) return;
-      if (event.key.toLowerCase() === "h") {
+      if (!ready) return;
+      const key = event.key.toLowerCase();
+      if (key === "f" || key === "+" || key === "=" || key === "-" || key === "−" || key === "0") {
+        event.preventDefault();
+        if (key === "f") {
+          if (!event.repeat) toggleFullscreen();
+        } else if (key === "0") {
+          setZoomOverride(null);
+        } else {
+          changeZoom(key === "-" || key === "−" ? -5 : 5);
+        }
+        return;
+      }
+      if (key === "h") {
         updateControlsVisibility(!controlsVisible.current);
         return;
       }
-      if (strip || !["ArrowRight", "ArrowLeft", " "].includes(event.key)) return;
+      if (!["ArrowRight", "ArrowLeft", " "].includes(event.key)) return;
       event.preventDefault();
-      const destination = start + step * pageStepForKey(event.key, rtl, event.shiftKey);
+      const destination = (strip ? page : start) + step * pageStepForKey(event.key, rtl, event.shiftKey);
       if (destination >= 0 && destination < total) goToPage(destination);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goToPage, panel, rtl, start, step, strip, total, updateControlsVisibility]);
+  }, [changeZoom, goToPage, page, panel, ready, rtl, start, step, strip, toggleFullscreen, total, updateControlsVisibility]);
 
   function persistProfileStore(nextStore: ReturnType<typeof setReaderProfile>) {
     setProfileStore(nextStore);
@@ -549,12 +580,6 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
 
   function resetProfile() {
     updatePrefs(defaultReaderPrefs(initialAppTheme === "dark"));
-  }
-
-  function toggleFullscreen() {
-    const toggle = document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
-    if (!toggle) setNotice("Thiết bị chưa hỗ trợ toàn màn hình.");
-    else void toggle.catch(() => setNotice("Không mở được toàn màn hình."));
   }
 
   async function saveBookmark() {
@@ -621,6 +646,7 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
         strip ? "max-w-5xl px-2 pt-[var(--reader-gutter)] sm:px-4" : "pt-[var(--reader-gutter)]",
         showSideArrows && "md:px-16",
       )}
+        style={zoomOverride === null ? undefined : { "--reader-zoom": zoomOverride / 100 } as CSSProperties}
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, [contenteditable]")) return;
           if ((window.visualViewport?.scale ?? 1) > 1 || window.getSelection()?.toString()) return;
@@ -655,7 +681,7 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
           <button className="min-h-11 px-3 font-semibold text-primary" onClick={() => { goToPage(resumePosition.pageIndex); resumeAnchor.current = resumePosition; if (strip) jumpToStripPage(resumePosition); setResumePosition(null); }}>Tiếp tục đọc</button>
           <button className="min-h-11 px-3" onClick={() => { goToPage(0); setResumePosition(null); }}>Đọc từ đầu</button>
         </div>}
-        {ready && (
+        {pagesToShow.length > 0 && (
           <div
             key={strip ? "reader-strip" : start}
             data-reader-layout={layout}
@@ -669,13 +695,14 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
             )}
             dir={!strip && rtl ? "rtl" : "ltr"} style={{ gap: layout === "single" ? 0 : prefs.gap }}>
             {pagesToShow.map((image, offset) => {
-              const index = strip ? offset : start + offset;
+              const index = !ready ? page : strip ? offset : start + offset;
               return (
                 <ReaderImagePage
                   key={index}
                   index={index}
                   image={image}
                   url={pageUrls[index]}
+                  directUrl={directPageUrl(chapter.source, image.url)}
                   attempt={attempts[index] ?? 0}
                   failed={failedPage.includes(index)}
                   isStrip={strip}
@@ -716,7 +743,8 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2 text-sm">
               {prev && <Link href={chapterHref(prev)} className="rounded-lg border border-border px-3 py-2">Chương trước</Link>}
-              {next ? <Link href={chapterHref(next)} className="ink-cta rounded-lg px-3 py-2">Chương sau</Link> : <Link href={seriesHref} className="ink-cta rounded-lg px-3 py-2">Về trang truyện</Link>}
+              {next && <Link href={chapterHref(next)} className="ink-cta rounded-lg px-3 py-2">Chương sau</Link>}
+              <Link href={seriesHref} className="rounded-lg border border-border px-3 py-2">Về trang truyện</Link>
             </div>
           </div>
         )}
@@ -848,6 +876,13 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
           )}
           <p className="mt-1 text-[11px] text-muted-foreground">InkRail độc lập, không liên kết với MangaDex.</p>
         </div>
+        <div className="mt-4 rounded-xl border border-border bg-card px-3 py-2 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="reader-zoom">Thu phóng · {zoom}%</label>
+            <button type="button" className="min-h-11 px-3 text-primary" onClick={() => setZoomOverride(null)}>Mặc định</button>
+          </div>
+          <input id="reader-zoom" className="w-full accent-primary" type="range" min={50} max={200} step={5} value={zoom} onChange={(event) => setZoomOverride(Number(event.target.value))} />
+        </div>
         <div className="mt-4 grid gap-2">
           <ActionButton icon={<Bookmark size={16} />} onClick={() => { setPanel(null); void saveBookmark(); }} disabled={saving !== null}>
             Lưu truyện vào thư viện
@@ -929,6 +964,7 @@ const ReaderImagePage = memo(function ReaderImagePage({
   index,
   image,
   url,
+  directUrl,
   attempt,
   failed,
   isStrip,
@@ -947,6 +983,7 @@ const ReaderImagePage = memo(function ReaderImagePage({
   index: number;
   image: Chapter["pages"][number];
   url: string;
+  directUrl?: string;
   attempt: number;
   failed: boolean;
   isStrip: boolean;
@@ -962,6 +999,9 @@ const ReaderImagePage = memo(function ReaderImagePage({
   onRetry: (index: number) => void;
   onImageLoad: () => void;
 }) {
+  const [directFailed, setDirectFailed] = useState(false);
+  const useDirect = !attempt && !directFailed && Boolean(directUrl);
+  const src = useDirect ? directUrl : attempt && url.startsWith("/api/") ? `${url}&retry=${attempt}` : url;
   const maxWidth = fitSpread && doubleSpread ? `calc((100% - ${gap}px) / 2)` : undefined;
   return (
     <figure
@@ -981,7 +1021,8 @@ const ReaderImagePage = memo(function ReaderImagePage({
         </div>
       ) : (
         <img
-          src={attempt && url.startsWith("/api/") ? `${url}&retry=${attempt}` : url}
+          src={src}
+          referrerPolicy="no-referrer"
           key={attempt}
           width={image.width ?? 800}
           height={image.height ?? 1200}
@@ -990,9 +1031,9 @@ const ReaderImagePage = memo(function ReaderImagePage({
           fetchPriority={isCurrent ? "high" : undefined}
           decoding="async"
           onLoad={onImageLoad}
-          onError={() => onFailure(index)}
+          onError={() => useDirect ? setDirectFailed(true) : onFailure(index)}
           className={cn(
-            "mx-auto block h-auto max-w-full object-contain",
+            "mx-auto block h-auto max-w-full object-contain [zoom:var(--reader-zoom,1)] md:[zoom:var(--reader-zoom,0.85)]",
             fit === "width" && "w-full",
             fit === "smart" && (isStrip ? "w-full" : "max-h-[calc(100dvh-var(--reader-gutter)*2)] w-auto"),
             fit === "height" && "max-h-[calc(100dvh-var(--reader-gutter)*2)] w-auto",

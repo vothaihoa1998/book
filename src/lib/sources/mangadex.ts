@@ -84,10 +84,6 @@ function relationship(entity: MangaDexEntity, type: string) {
   return entity.relationships?.find((item) => item.type === type);
 }
 
-function titleFrom(entity: MangaDexEntity) {
-  return pickLocalized(entity.attributes.title as Record<string, string>) || "Untitled manga";
-}
-
 function mapStatus(status: unknown): Manga["status"] {
   if (status === "ongoing" || status === "completed" || status === "hiatus" || status === "cancelled") {
     return status;
@@ -96,7 +92,13 @@ function mapStatus(status: unknown): Manga["status"] {
 }
 
 function mapManga(entity: MangaDexEntity): Manga {
-  const title = titleFrom(entity);
+  const titles = entity.attributes.title as Record<string, string> | undefined;
+  const alternate = (entity.attributes.altTitles as Array<Record<string, string>> | undefined) ?? [];
+  const language = typeof entity.attributes.originalLanguage === "string" ? entity.attributes.originalLanguage : "";
+  const official = titles?.[language] || alternate.find((item) => item[language])?.[language] || pickLocalized(titles);
+  const vietnamese = titles?.vi || alternate.find((item) => item.vi)?.vi;
+  const title = vietnamese || pickLocalized(titles) || official || "Untitled manga";
+  const originalTitle = vietnamese && official && official !== title ? official : undefined;
   const coverRel = relationship(entity, "cover_art");
   const coverFile = coverRel?.attributes?.fileName as string | undefined;
   const authorRel = relationship(entity, "author") || relationship(entity, "artist");
@@ -105,9 +107,7 @@ function mapManga(entity: MangaDexEntity): Manga {
   const format = originalLanguage === "ja" ? "manga" : originalLanguage === "ko" ? "manhwa" : originalLanguage === "zh" || originalLanguage === "zh-hk" ? "manhua" : undefined;
   const releaseYear = entity.attributes.year;
   const contentRating = entity.attributes.contentRating;
-  const altTitles = ((entity.attributes.altTitles as Array<Record<string, string>> | undefined) ?? [])
-    .map((item) => pickLocalized(item))
-    .filter(Boolean);
+  const altTitles = unique([originalTitle, ...alternate.map(pickLocalized)]).filter((item) => item !== title);
 
   return {
     id: makeScopedId("mangadex", entity.id),
@@ -115,7 +115,8 @@ function mapManga(entity: MangaDexEntity): Manga {
     sourceId: entity.id,
     slug: slugify(title) || entity.id,
     title,
-    altTitles: unique(altTitles),
+    altTitles,
+    originalTitle,
     cover: coverFile ? `https://uploads.mangadex.org/covers/${entity.id}/${coverFile}.512.jpg` : null,
     author: (authorRel?.attributes?.name as string | undefined) ?? null,
     artist: relationship(entity, "artist")?.attributes?.name as string | undefined,
@@ -184,6 +185,18 @@ function genreTags(genres: string[] | undefined) {
 
 function demographics(genres: string[] | undefined) {
   return (genres ?? []).filter((genre) => ["shoujo", "shounen", "seinen", "josei"].includes(genre.toLowerCase()));
+}
+
+export async function getMangaDexRatings(ids: string[]) {
+  if (!ids.length) return {};
+  const query = queryString({ "manga[]": ids });
+  const data = await fetchJson<{
+    statistics?: Record<string, { rating?: { bayesian?: number | null } }>;
+  }>(`${API}/statistics/manga?${query}`, { cacheTtlSeconds: 900 });
+  return Object.fromEntries(ids.flatMap<[string, number]>((id) => {
+    const rating = data.statistics?.[id]?.rating?.bayesian;
+    return typeof rating === "number" && Number.isFinite(rating) && rating > 0 && rating <= 10 ? [[id, rating]] : [];
+  }));
 }
 
 export async function getPopularMangaDex(limit = 12) {
@@ -311,7 +324,7 @@ export async function getMangaDexChapter(chapterId: string) {
   const chapter = mapChapter(chapterResponse.data, mangaId);
   if (chapter.externalUrl) return chapter;
 
-  const pagesResponse = await fetchJson<MangaDexAtHomeResponse>(`${API}/at-home/server/${encodeURIComponent(chapterId)}`).catch(() => null);
+  const pagesResponse = await fetchJson<MangaDexAtHomeResponse>(`${API}/at-home/server/${encodeURIComponent(chapterId)}`, { cacheTtlSeconds: 0 }).catch(() => null);
   if (!pagesResponse?.chapter) return chapter;
   const data = pagesResponse.chapter.data ?? [];
   const pages = data.length ? data : pagesResponse.chapter.dataSaver ?? [];
