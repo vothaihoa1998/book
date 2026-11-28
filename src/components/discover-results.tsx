@@ -58,9 +58,15 @@ export function DiscoverResults({ state, results, hasMore, total, searchPath = "
         <button
           type="button"
           onClick={() => setFiltersOpen(true)}
-          className={cn("flex h-9 items-center gap-2 rounded-lg border border-border bg-secondary px-3 text-sm font-medium hover:bg-control-hover", !showSearch && "ml-auto")}
+          className={cn(
+            "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
+            activeCount > 0
+              ? "border-action bg-action text-action-foreground hover:bg-action-hover"
+              : "border-border bg-secondary text-foreground hover:bg-control-hover",
+            !showSearch && "ml-auto",
+          )}
         >
-          <SlidersHorizontal size={15} /> Bộ lọc {activeCount > 0 && <span className="text-primary">({activeCount})</span>}
+          <SlidersHorizontal size={15} /> Bộ lọc {activeCount > 0 && <span className="tabular-nums">· {activeCount}</span>}
         </button>
       </div>
 
@@ -140,16 +146,21 @@ export function DiscoverResults({ state, results, hasMore, total, searchPath = "
         ariaLabel="Bộ lọc truyện"
         placement="responsive-right"
         maxHeightClass="max-h-[88dvh] md:max-h-dvh"
-        panelClassName="md:w-[460px]"
+        panelClassName="md:w-[480px] md:rounded-l-3xl md:border-l-action/40 md:shadow-[-24px_0_70px_rgba(0,0,0,0.28)]"
         header={
-          <div className="shrink-0 border-b border-border px-5 pb-4 pr-16">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold">Bộ lọc truyện</h2>
-                <p className="mt-1 text-xs text-muted-foreground">Thu hẹp danh sách theo ý bạn.</p>
+          <div className="relative shrink-0 overflow-hidden border-b border-border bg-gradient-to-br from-action/10 via-transparent to-transparent px-5 pb-5 pr-16">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-14 size-40 rounded-full border border-action/15" />
+            <div className="relative flex items-start gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-action text-action-foreground shadow-[var(--shadow-soft)]">
+                <SlidersHorizontal size={19} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="meta-mono text-action">KHÁM PHÁ TRUYỆN</p>
+                <h2 className="mt-0.5 font-display text-2xl leading-tight">Chọn bộ lọc</h2>
+                <p className="mt-1 text-xs text-muted-foreground">Tìm đúng bộ truyện hợp gu.</p>
               </div>
-              <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
-                {activeCount ? `${activeCount} đang bật` : "Tất cả"}
+              <span className="mt-1 shrink-0 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground">
+                {activeCount ? `${activeCount} đã chọn` : "Mặc định"}
               </span>
             </div>
           </div>
@@ -159,7 +170,7 @@ export function DiscoverResults({ state, results, hasMore, total, searchPath = "
             {activeCount > 0 && (
               <Link
                 href={discoverSearchHref(q, { view }, searchPath)}
-                className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-border px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-control-hover hover:text-foreground"
+                className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-border bg-secondary px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-control-hover hover:text-foreground"
               >
                 Xóa lọc
               </Link>
@@ -174,7 +185,10 @@ export function DiscoverResults({ state, results, hasMore, total, searchPath = "
           {q && <input type="hidden" name="q" value={q} />}
           {view !== "grid" && <input type="hidden" name="view" value={view} />}
           <section aria-labelledby="filter-details-heading" className="space-y-3">
-            <h3 id="filter-details-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Thông tin truyện</h3>
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-4 w-1 rounded-full bg-action" />
+              <h3 id="filter-details-heading" className="text-sm font-semibold">Thông tin truyện</h3>
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FilterSelect label="Loại truyện" name="format" value={format} options={[["all", "Mọi loại"], ...Object.entries(mangaFormatLabels)]} />
               <FilterSelect label="Ngôn ngữ bản dịch" name="language" value={language}
