@@ -14,7 +14,7 @@ export type SearchFilterParams = {
 function appendFilterParams(params: URLSearchParams, filters: SearchFilterParams, includeView: boolean) {
   if (filters.source && filters.source !== "all") params.set("source", filters.source);
   if (filters.status && filters.status !== "all") params.set("status", filters.status);
-  if (filters.sort && (!includeView || filters.sort !== "latest")) params.set("sort", filters.sort);
+  if (filters.sort) params.set("sort", filters.sort);
   if (filters.year && filters.year !== "all") params.set("year", filters.year);
   if (filters.releaseYear && filters.releaseYear !== "all") params.set("releaseYear", filters.releaseYear);
   if (filters.language && filters.language !== "all") params.set("language", filters.language);
@@ -39,7 +39,8 @@ export function discoverSearchHref(query: string, filters: SearchFilterParams = 
   const params = new URLSearchParams();
   const q = query.trim();
   if (q) params.set("q", q);
-  appendFilterParams(params, filters, true);
+  const defaultSort = q ? "relevance" : "hot";
+  appendFilterParams(params, { ...filters, sort: filters.sort === defaultSort ? undefined : filters.sort }, true);
   const search = params.toString();
   return search ? `/discover?${search}` : "/discover";
 }

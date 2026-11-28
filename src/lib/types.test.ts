@@ -62,7 +62,7 @@ describe("search link helpers", () => {
       year: "all",
       view: "list",
       genres: ["action"],
-    })).toBe("/discover?q=doraemon&source=mangadex&view=list&genres=action");
+    })).toBe("/discover?q=doraemon&source=mangadex&sort=latest&view=list&genres=action");
   });
 });
 

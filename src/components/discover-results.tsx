@@ -27,12 +27,13 @@ const LANGUAGES = [["all", "Mọi ngôn ngữ"], ["vi", "Tiếng Việt"], ["en"
 
 export type DiscoverState = MangaSearchFilters & { view: "grid" | "list" };
 
-export function DiscoverResults({ state, results, hasMore, total, limitations }: {
+export function DiscoverResults({ state, results, hasMore, total, limitations, unavailableSources }: {
   state: DiscoverState;
   results: Manga[];
   hasMore: boolean;
   total?: number;
   limitations: string[];
+  unavailableSources: string[];
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { q, source, status, year, releaseYear, sort, language, format, genres, view, page } = state;
@@ -40,8 +41,9 @@ export function DiscoverResults({ state, results, hasMore, total, limitations }:
     source, status, year, releaseYear, sort, language, format, genres, view,
   }), [source, status, year, releaseYear, sort, language, format, genres, view]);
 
+  const defaultSort = q ? "relevance" : "hot";
   const activeCount = genres.length + [source, status, year, releaseYear, language, format].filter((value) => value !== "all").length +
-    Number(sort !== "latest");
+    Number(sort !== defaultSort);
 
   function hrefFor(overrides: Partial<DiscoverState>) {
     const next = { ...state, ...overrides };
@@ -67,7 +69,7 @@ export function DiscoverResults({ state, results, hasMore, total, limitations }:
           {language !== "all" && <FilterLink href={hrefFor({ language: "all", page: 1 })}>{LANGUAGES.find(([value]) => value === language)?.[1] ?? language}</FilterLink>}
           {source !== "all" && <FilterLink href={hrefFor({ source: "all", page: 1 })}>{SOURCES.find(([value]) => value === source)?.[1]}</FilterLink>}
           {status !== "all" && <FilterLink href={hrefFor({ status: "all", page: 1 })}>{STATUSES.find(([value]) => value === status)?.[1] ?? status}</FilterLink>}
-          {sort !== "latest" && <FilterLink href={hrefFor({ sort: "latest", page: 1 })}>{SORTS.find(([value]) => value === sort)?.[1]}</FilterLink>}
+          {sort !== defaultSort && <FilterLink href={hrefFor({ sort: defaultSort, page: 1 })}>{SORTS.find(([value]) => value === sort)?.[1]}</FilterLink>}
           {releaseYear !== "all" && <FilterLink href={hrefFor({ releaseYear: "all", page: 1 })}>Phát hành {releaseYear}</FilterLink>}
           {year !== "all" && <FilterLink href={hrefFor({ year: "all", page: 1 })}>Cập nhật {year === "older" ? "trước đây" : year}</FilterLink>}
           {genres.map((genre) => (
@@ -94,10 +96,25 @@ export function DiscoverResults({ state, results, hasMore, total, limitations }:
 
       {limitations.length > 0 && <p className="mt-3 text-xs text-muted-foreground">{limitations.join(" ")}</p>}
 
+      {results.length > 0 && unavailableSources.length > 0 && (
+        <p className="mt-3 text-sm text-muted-foreground">Tạm thời chưa tải được dữ liệu từ {unavailableSources.join(", ")}.</p>
+      )}
+
       {results.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
-          <p className="font-semibold">Chưa có truyện phù hợp trên trang này.</p>
-          <Link href={discoverSearchHref(q, { view })} className="mt-2 inline-block text-sm text-primary hover:underline">Bỏ bộ lọc</Link>
+          {unavailableSources.length > 0 ? (
+            <>
+              <p className="font-semibold">Tạm thời chưa tải được dữ liệu từ {unavailableSources.join(", ")}.</p>
+              {source === "otruyen" && (
+                <Link href={hrefFor({ source: "mangadex", page: 1 })} className="mt-2 inline-block text-sm text-primary hover:underline">Xem truyện từ MangaDex</Link>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">Chưa có truyện phù hợp trên trang này.</p>
+              <Link href={discoverSearchHref(q, { view })} className="mt-2 inline-block text-sm text-primary hover:underline">Bỏ bộ lọc</Link>
+            </>
+          )}
         </div>
       ) : view === "grid" ? (
         <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
