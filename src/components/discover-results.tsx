@@ -94,19 +94,8 @@ export function DiscoverResults({ state, results, hasMore, total }: {
 
       {results.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
-          {unavailableSources.length > 0 ? (
-            <>
-              <p className="font-semibold">Tạm thời chưa tải được dữ liệu từ {unavailableSources.join(", ")}.</p>
-              {source === "otruyen" && (
-                <Link href={hrefFor({ source: "mangadex", page: 1 })} className="mt-2 inline-block text-sm text-primary hover:underline">Xem truyện từ MangaDex</Link>
-              )}
-            </>
-          ) : (
-            <>
-              <p className="font-semibold">Chưa có truyện phù hợp trên trang này.</p>
-              <Link href={discoverSearchHref(q, { view })} className="mt-2 inline-block text-sm text-primary hover:underline">Bỏ bộ lọc</Link>
-            </>
-          )}
+          <p className="font-semibold">Chưa có truyện phù hợp trên trang này.</p>
+          <Link href={discoverSearchHref(q, { view })} className="mt-2 inline-block text-sm text-primary hover:underline">Bỏ bộ lọc</Link>
         </div>
       ) : view === "grid" ? (
         <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">

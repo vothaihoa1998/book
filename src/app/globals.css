@@ -25,11 +25,11 @@ html[data-theme="dark"] {
   --chip-text: var(--foreground);
 
   /* Actions and selection */
-  --action: #f2f2f2;
-  --action-hover: #dbdbdd;
-  --action-foreground: #171719;
-  --selected: #e0e0e3;
-  --selected-foreground: var(--action-foreground);
+  --action: #f2b84b;
+  --action-hover: #db9f35;
+  --action-foreground: #171410;
+  --selected: #f2b84b;
+  --selected-foreground: #171410;
 
   /* Brand */
   --primary: #f2b84b;
@@ -72,11 +72,11 @@ html[data-theme="light"] {
   --chip-text: var(--foreground);
 
   /* Actions and selection */
-  --action: #19191b;
-  --action-hover: #343437;
-  --action-foreground: #ffffff;
-  --selected: #323236;
-  --selected-foreground: var(--action-foreground);
+  --action: #f2b84b;
+  --action-hover: #db9f35;
+  --action-foreground: #171410;
+  --selected: #f2b84b;
+  --selected-foreground: #171410;
 
   /* Brand */
   --primary: #b9501b;               /* terracotta */

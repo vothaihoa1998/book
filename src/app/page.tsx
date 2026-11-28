@@ -6,6 +6,7 @@ import { MangaRail } from "@/components/manga-rail";
 import { filterHomeFeed, getContentPreferences } from "@/lib/content-preferences";
 import { latestHistoryByManga } from "@/lib/library";
 import { getHome, getHomeCollections, getManga } from "@/lib/sources";
+import { DISCOVER_GENRES } from "@/lib/sources/search-utils";
 import { imageProxyUrl } from "@/lib/types";
 import { createServerSupabaseClient, getVerifiedUser } from "@/lib/supabase/server";
 
@@ -35,16 +36,9 @@ export default async function HomePage() {
       </header>
 
       <ContinueReadingPill key={user?.id ?? "guest"} userId={user?.id ?? null} history={reading} />
-      <nav aria-label="Khám phá theo thể loại" className="mt-6 flex flex-wrap gap-2">
-        {[
-          ["action", "Hành động"],
-          ["fantasy", "Fantasy"],
-          ["romance", "Tình cảm"],
-          ["comedy", "Hài hước"],
-          ["isekai", "Isekai"],
-          ["horror", "Kinh dị"],
-        ].map(([genre, label]) => (
-          <Link key={genre} href={`/discover?genres=${genre}`} className="rounded-full border border-border bg-chip px-3.5 py-2 text-sm font-medium text-chip-text transition-colors hover:bg-control-hover">
+      <nav aria-label="Khám phá theo thể loại" className="scrollbar-none mt-6 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2">
+        {DISCOVER_GENRES.map(({ value, label }) => (
+          <Link key={value} href={`/discover?genres=${encodeURIComponent(value)}`} className="shrink-0 snap-start rounded-full border border-border bg-chip px-3.5 py-2 text-sm font-medium text-chip-text transition-colors hover:bg-control-hover">
             {label}
           </Link>
         ))}
