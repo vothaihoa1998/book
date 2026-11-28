@@ -20,7 +20,7 @@ export const siteConfig = {
     "Supabase manga reader",
   ],
   locale: "vi_VN",
-  themeColor: "#050814",
+  themeColor: "#0c0c0d",
   accentColor: "#f2b84b",
   url: absoluteUrl("/"),
   ogImage: absoluteUrl("/opengraph-image"),

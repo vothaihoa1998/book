@@ -64,7 +64,7 @@ export function AccountStatus({
         className={cn(
           "relative z-10 rounded-full transition-colors duration-300 ease-in-out",
           selected
-            ? "bg-transparent text-primary-foreground hover:bg-transparent hover:text-primary-foreground"
+            ? "bg-transparent text-selected-foreground hover:bg-transparent hover:text-selected-foreground"
             : "text-muted-foreground hover:bg-secondary hover:text-foreground",
         )}
         onClick={onSelect}
@@ -83,7 +83,7 @@ export function AccountStatus({
       data-header-action="account"
       className={`group flex h-9 items-center gap-2 rounded-full px-3 text-sm font-medium transition duration-300 ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
         selected
-          ? "relative z-10 bg-transparent text-primary-foreground hover:bg-transparent hover:text-primary-foreground"
+          ? "relative z-10 bg-transparent text-selected-foreground hover:bg-transparent hover:text-selected-foreground"
           : "text-muted-foreground hover:bg-secondary hover:text-foreground"
       }`}
       aria-label={`Đã đăng nhập: ${getUserLabel(user)}`}

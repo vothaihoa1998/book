@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 /**
@@ -85,8 +85,8 @@ export function PageTransition({ children }: { children: ReactNode }) {
     };
   }, [isReader]);
 
-  // Reader toolbars need the viewport as their fixed containing block.
-  if (isReader) return children;
+  // Keep React from reusing the transformed wrapper as the reader's content node.
+  if (isReader) return <Fragment key="reader">{children}</Fragment>;
 
   return (
     <div ref={ref}>

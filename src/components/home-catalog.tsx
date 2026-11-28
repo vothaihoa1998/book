@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowLeft, ArrowRight, BookOpen, Grid2X2, List, TrendingUp } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Grid2X2, List, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MangaCard } from "@/components/manga-card";
@@ -64,8 +64,8 @@ export function HomeCatalog({ recent, trending }: { recent: Manga[]; trending: M
               />
             )}
             <div className="flex rounded-lg border border-border bg-card p-0.5" aria-label="Kiểu hiển thị">
-              <button type="button" aria-label="Dạng danh sách" aria-pressed={!grid} onClick={() => setGrid(false)} className={cn("rounded-md p-2", !grid && "bg-secondary text-primary")}><List size={16} /></button>
-              <button type="button" aria-label="Dạng lưới" aria-pressed={grid} onClick={() => setGrid(true)} className={cn("rounded-md p-2", grid && "bg-secondary text-primary")}><Grid2X2 size={16} /></button>
+              <button type="button" aria-label="Dạng danh sách" aria-pressed={!grid} onClick={() => setGrid(false)} className={cn("rounded-md p-2", !grid ? "bg-selected text-selected-foreground" : "text-muted-foreground hover:bg-control-hover hover:text-foreground")}><List size={16} /></button>
+              <button type="button" aria-label="Dạng lưới" aria-pressed={grid} onClick={() => setGrid(true)} className={cn("rounded-md p-2", grid ? "bg-selected text-selected-foreground" : "text-muted-foreground hover:bg-control-hover hover:text-foreground")}><Grid2X2 size={16} /></button>
             </div>
           </div>
         </div>
@@ -124,8 +124,8 @@ export function HomeCatalog({ recent, trending }: { recent: Manga[]; trending: M
 
 function UpdateCard({ manga, eager }: { manga: Manga; eager: boolean }) {
   return (
-    <Link href={`/manga/${encodeURIComponent(manga.id)}`} className="group grid min-w-0 grid-cols-[58px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-card p-2.5 transition hover:border-primary/40 sm:grid-cols-[64px_minmax(0,1fr)_auto]">
-      <MangaCover decorative manga={manga} eager={eager} className="rounded-md" />
+    <Link href={`/manga/${encodeURIComponent(manga.id)}`} className="group grid min-w-0 grid-cols-[58px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border bg-card p-2.5 transition-colors hover:bg-secondary sm:grid-cols-[64px_minmax(0,1fr)]">
+      <MangaCover decorative manga={manga} eager={eager} showRating className="rounded-md" />
       <div className="min-w-0 space-y-1.5">
         <p className="meta-mono text-[10px]">{manga.format ? mangaFormatLabels[manga.format] : manga.source === "sample" ? "Mẫu" : manga.source === "mangadex" ? "MangaDex" : "OTruyen"}</p>
         <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{manga.title}</h3>
@@ -134,7 +134,6 @@ function UpdateCard({ manga, eager }: { manga: Manga; eager: boolean }) {
           <span>{relativeTime(manga.updatedAt)}</span>
         </p>
       </div>
-      <ArrowDownRight size={15} className="text-muted-foreground group-hover:text-primary" aria-hidden="true" />
     </Link>
   );
 }

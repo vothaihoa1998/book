@@ -21,6 +21,7 @@ export function MangaCard({ manga, compact = false, eager = false }: { manga: Ma
         decorative
         manga={manga}
         eager={eager}
+        showRating
         className="transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[var(--shadow-lift)]"
         topBadgeContent={topBadgeContent}
       />

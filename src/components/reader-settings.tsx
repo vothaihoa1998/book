@@ -367,7 +367,7 @@ function FormatProfile({ value, onChange }: { value: ReaderFormatProfile; onChan
             onClick={() => onChange(format)}
             className={cn(
               "flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring",
-              value === format ? "border-primary/60 bg-primary/10 text-foreground" : "border-border bg-card/60 text-muted-foreground hover:bg-secondary",
+              value === format ? "border-border bg-selected text-selected-foreground" : "border-border bg-card/60 text-muted-foreground hover:bg-control-hover",
             )}
           >
             {format === "manga" ? <BookOpen size={16} /> : <Monitor size={16} />}
@@ -417,15 +417,15 @@ function ChoiceGrid<T extends string>({
               className={cn(
                 "min-w-0 rounded-xl border px-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed",
                 compact ? "min-h-11 py-2" : "min-h-[58px] py-2.5",
-                selected ? "border-primary/60 bg-primary/10 text-foreground" : "border-border bg-card/60 text-muted-foreground hover:bg-secondary hover:text-foreground",
+                selected ? "border-border bg-selected text-selected-foreground" : "border-border bg-card/60 text-muted-foreground hover:bg-control-hover hover:text-foreground",
               )}
             >
               <span className="flex items-center gap-2">
                 {Icon && <Icon size={15} className="shrink-0" aria-hidden="true" />}
                 <span className="min-w-0 flex-1 text-xs font-semibold sm:text-sm">{option.label}</span>
-                {selected && <Check size={15} className="shrink-0 text-primary" aria-hidden="true" />}
+                {selected && <Check size={15} className="shrink-0" aria-hidden="true" />}
               </span>
-              {!compact && option.description && <span className="mt-1 block pl-0.5 text-[11px] leading-4 text-muted-foreground">{option.description}</span>}
+              {!compact && option.description && <span className={cn("mt-1 block pl-0.5 text-[11px] leading-4", selected ? "opacity-85" : "text-muted-foreground")}>{option.description}</span>}
             </button>
           );
         })}
@@ -449,12 +449,12 @@ function ThemePicker({ value, onChange }: { value: ReaderPrefs["theme"]; onChang
               onClick={() => onChange(theme.value)}
               className={cn(
                 "flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring",
-                selected ? "border-primary/60 bg-primary/10 text-foreground" : "border-border bg-card/60 text-muted-foreground hover:bg-secondary",
+                selected ? "border-border bg-selected text-selected-foreground" : "border-border bg-card/60 text-muted-foreground hover:bg-control-hover",
               )}
             >
               <span className="size-4 shrink-0 rounded-full border border-foreground/15" style={{ backgroundColor: theme.color }} />
               <span className="min-w-0 flex-1 truncate">{theme.label}</span>
-              {selected && <Check size={14} className="shrink-0 text-primary" aria-hidden="true" />}
+              {selected && <Check size={14} className="shrink-0" aria-hidden="true" />}
             </button>
           );
         })}
@@ -530,8 +530,8 @@ function ToggleControl({
         <span className="block text-xs font-semibold">{label}</span>
         <span className="mt-0.5 block text-[11px] leading-4 text-muted-foreground">{description}</span>
       </span>
-      <span className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-primary" : "bg-muted")}>
-        <span className={cn("absolute top-1 size-4 rounded-full bg-background shadow transition-transform", checked ? "translate-x-6" : "translate-x-1")} />
+      <span className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-selected" : "bg-control-hover")}>
+        <span className={cn("absolute top-1 size-4 rounded-full shadow transition-transform", checked ? "translate-x-6 bg-selected-foreground" : "translate-x-1 bg-muted-foreground")} />
       </span>
     </button>
   );
@@ -556,14 +556,14 @@ function PrefetchPicker({ value, onChange }: { value: ReaderPrefs["prefetch"]; o
             onClick={() => onChange(option.value)}
             className={cn(
               "flex min-h-12 items-center justify-between gap-3 rounded-xl border px-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring",
-              value === option.value ? "border-primary/60 bg-primary/10" : "border-border bg-card/60 hover:bg-secondary",
+              value === option.value ? "border-border bg-selected text-selected-foreground" : "border-border bg-card/60 hover:bg-control-hover",
             )}
           >
             <span>
               <span className="block text-xs font-semibold">{option.label}</span>
-              <span className="mt-0.5 block text-[11px] text-muted-foreground">{option.description}</span>
+              <span className={cn("mt-0.5 block text-[11px]", value === option.value ? "opacity-85" : "text-muted-foreground")}>{option.description}</span>
             </span>
-            {value === option.value && <Check size={16} className="text-primary" aria-hidden="true" />}
+            {value === option.value && <Check size={16} aria-hidden="true" />}
           </button>
         ))}
       </div>

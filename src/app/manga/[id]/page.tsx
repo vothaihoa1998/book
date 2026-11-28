@@ -285,7 +285,7 @@ export default async function MangaDetailPage({ params, searchParams }: Props) {
                     prefetch={false}
                     variant="secondary"
                     size="sm"
-                    className={`${(language ?? "") === code ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-card hover:bg-secondary"}`}
+                    className={`${(language ?? "") === code ? "border-border bg-selected text-selected-foreground" : "border-border bg-chip text-chip-text hover:bg-control-hover"}`}
                   >
                     {label}
                   </LinkButton>

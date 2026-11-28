@@ -29,7 +29,7 @@ export function ReaderChapterPicker({ open, onClose, groups, chapter }: {
     requestAnimationFrame(() => centerCurrentChapter(activeRef.current));
   }
   return <Sheet open={open} onClose={onClose} ariaLabel="Danh sách chương" placement="responsive-right" maxHeightClass="h-[85dvh]">
-    <div className="sticky -top-1 z-10 bg-background pb-4 pt-2">
+    <div className="sticky -top-1 z-10 bg-popover pb-4 pt-2">
       <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Đang đọc chương {chapter.number} · {chapter.language.toUpperCase()}</p>
       <h2 className="mt-1 text-xl font-semibold">Danh sách chương</h2>
       <label className="mt-4 flex min-h-12 items-center gap-2 rounded-xl border border-border bg-card px-3">
@@ -46,10 +46,10 @@ export function ReaderChapterPicker({ open, onClose, groups, chapter }: {
         const active = group.versions.some(c => c.id === chapter.id);
         return <li key={group.key} ref={active ? activeRef : undefined} className="py-1.5">
           <Link href={`/read/${encodeURIComponent(item.id)}`} prefetch={false} aria-current={active ? "page" : undefined}
-            className={`block min-h-14 rounded-xl px-3 py-3 ${active ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}>
+            className={`block min-h-14 rounded-xl px-3 py-3 ${active ? "bg-selected text-selected-foreground" : "hover:bg-control-hover"}`}>
             <span className="flex items-center justify-between gap-2 text-sm font-semibold">Chương {group.number}{active && <span className="text-xs">Đang đọc</span>}</span>
-            {item.title && <span className="mt-1 block truncate text-xs text-muted-foreground">{item.title}</span>}
-            <span className="mt-1 block text-xs text-muted-foreground">{item.group ?? "Không rõ nhóm dịch"}{item.externalUrl ? " · Trang nhà phát hành ↗" : ""}</span>
+            {item.title && <span className={`mt-1 block truncate text-xs ${active ? "opacity-85" : "text-muted-foreground"}`}>{item.title}</span>}
+            <span className={`mt-1 block text-xs ${active ? "opacity-85" : "text-muted-foreground"}`}>{item.group ?? "Không rõ nhóm dịch"}{item.externalUrl ? " · Trang nhà phát hành ↗" : ""}</span>
           </Link>
           {group.versions.length > 1 && <details className="px-3 pb-2 text-xs">
             <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">{group.versions.length} bản dịch · Chọn bản khác</summary>

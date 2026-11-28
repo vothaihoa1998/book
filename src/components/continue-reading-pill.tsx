@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, BookOpen } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -54,7 +54,7 @@ export function ContinueReadingPill({ history, userId }: { history: (SavedReadin
             <Link
               key={item.manga_id}
               href={`/read/${encodeURIComponent(item.chapter_id)}?resume=1`}
-              className="group grid min-w-0 grid-cols-[58px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-card p-2.5 transition hover:border-primary/40 sm:grid-cols-[64px_minmax(0,1fr)_auto]"
+              className="group grid min-w-0 grid-cols-[58px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border bg-card p-2.5 transition hover:border-primary/40 sm:grid-cols-[64px_minmax(0,1fr)]"
             >
               <span aria-hidden="true" className="relative grid aspect-[2/3] place-items-center overflow-hidden rounded-md bg-surface-strong text-primary">
                 {cover ? <Image src={cover} alt="" fill sizes="(min-width: 640px) 64px, 58px" unoptimized className="object-cover" /> : <BookOpen size={18} />}
@@ -63,7 +63,6 @@ export function ContinueReadingPill({ history, userId }: { history: (SavedReadin
                 <span className="line-clamp-2 text-sm font-semibold leading-snug">{item.title}</span>
                 <span className="mt-1.5 block text-xs text-muted-foreground">Trang {item.page_index + 1} · {Math.round(item.scroll_percent)}%</span>
               </span>
-              <ArrowDownRight size={15} aria-hidden="true" className="text-muted-foreground group-hover:text-primary" />
             </Link>
           );
         })}

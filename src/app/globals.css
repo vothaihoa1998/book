@@ -1,37 +1,41 @@
 @import "tailwindcss";
 
-/* ============================================================
-   INKRAIL 2026 — dark-first color system
-   Default: deep navy #050814  •  Accent: warm gold
-   Light mode remains available as a warm paper alternate.
-   ============================================================ */
-
 :root,
 html[data-theme="dark"] {
+  color-scheme: dark;
+
   /* Surfaces */
-  --background: #050814;
-  --foreground: #f5f7fb;
-  --card: #0b1020;
-  --popover: #10162a;
-  --secondary: #111a2f;
-  --muted: #111a2f;
-  --muted-foreground: #9aa4b2;
+  --background: #0c0c0d;
+  --foreground: #f2f2f2;
+  --card: #171719;
+  --popover: #2b2b2d;
+  --secondary: #242426;
+  --control-hover: #39393b;
+  --muted: var(--secondary);
+  --muted-foreground: #ababaf;
   --surface: var(--card);
   --surface-strong: var(--secondary);
   --surface-elevated: var(--popover);
-  --surface-reader: #070b16;
+  --surface-reader: var(--background);
 
   /* Lines */
-  --border: rgba(226, 232, 240, 0.10);
-  --input: rgba(226, 232, 240, 0.14);
+  --border: rgb(255 255 255 / 12%);
+  --input: #79797d;
   --chip: var(--secondary);
-  --chip-text: var(--muted-foreground);
+  --chip-text: var(--foreground);
+
+  /* Actions and selection */
+  --action: #f2f2f2;
+  --action-hover: #dbdbdd;
+  --action-foreground: #171719;
+  --selected: #e0e0e3;
+  --selected-foreground: var(--action-foreground);
 
   /* Brand */
   --primary: #f2b84b;
-  --primary-foreground: #080b13;
+  --primary-foreground: #171410;
   --ring: #f2b84b;
-  --focus-ring: color-mix(in srgb, var(--ring) 55%, transparent);
+  --focus-ring: var(--ring);
   --accent: #f2b84b;
   --accent-2: #45d6a3;
 
@@ -40,35 +44,45 @@ html[data-theme="dark"] {
   --warning: #fbbf24;
 
   /* Legacy aliases (kept for backward compat) */
-  --graphite: #050814;
-  --graphite-text: #f5f7fb;
+  --graphite: var(--background);
+  --graphite-text: var(--foreground);
 }
 
 html[data-theme="light"] {
+  color-scheme: light;
+
   /* Surfaces */
-  --background: #f4ecdc;            /* warm cream paper */
-  --foreground: #101011;            /* dark chocolate */
-  --card: #fdf8ec;                  /* lifted paper */
-  --popover: #ffffff;               /* popover paper */
-  --secondary: #ece2cd;             /* aged paper */
-  --muted: #ece2cd;                 /* muted paper */
-  --muted-foreground: #6b5a45;      /* sepia text */
+  --background: #f7f7f8;
+  --foreground: #19191b;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --secondary: #ececef;
+  --control-hover: #dedee2;
+  --muted: var(--secondary);
+  --muted-foreground: #59595f;
   --surface: var(--card);
   --surface-strong: var(--secondary);
   --surface-elevated: var(--popover);
   --surface-reader: #f7f1e7;        /* paper reading bg */
 
   /* Lines */
-  --border: rgba(43, 29, 18, 0.10);
-  --input: rgba(43, 29, 18, 0.14);
+  --border: rgb(25 25 27 / 14%);
+  --input: #858589;
   --chip: var(--secondary);
-  --chip-text: var(--muted-foreground);
+  --chip-text: var(--foreground);
+
+  /* Actions and selection */
+  --action: #19191b;
+  --action-hover: #343437;
+  --action-foreground: #ffffff;
+  --selected: #323236;
+  --selected-foreground: var(--action-foreground);
 
   /* Brand */
   --primary: #b9501b;               /* terracotta */
   --primary-foreground: #fdf8ec;
   --ring: #b9501b;
-  --focus-ring: color-mix(in srgb, var(--ring) 42%, transparent);
+  --focus-ring: var(--ring);
   --accent: #a35a14;                /* deep amber */
   --accent-2: #6b8e23;              /* olive success */
 
@@ -100,7 +114,14 @@ html {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
   --color-popover: var(--popover);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-foreground: var(--action-foreground);
+  --color-control-hover: var(--control-hover);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -137,17 +158,13 @@ html {
 }
 
 .ink-cta {
-  background: var(--primary) !important;
-  color: #fff !important;
-  transition: opacity 200ms;
-}
-.ink-cta:hover {
-  opacity: 0.85;
+  background-color: var(--action);
+  color: var(--action-foreground);
+  transition: background-color 200ms;
 }
 
-html[data-theme="light"] .ink-cta {
-  background: var(--foreground) !important;
-  color: var(--background) !important;
+.ink-cta:hover:not(:disabled) {
+  background-color: var(--action-hover);
 }
 
 body {
@@ -439,8 +456,9 @@ html[data-theme="dark"] .grain::after {
 
 .reader-toolbar {
   --reader-toolbar-accent: #f2b84b;
-  color: #f2f3f8;
-  background: rgb(9 11 22 / 96%);
+  --reader-toolbar-track: #6a6665;
+  color: #f2f2f2;
+  background: rgb(23 23 25 / 96%);
   border-color: rgb(255 255 255 / 12%);
 }
 
@@ -462,13 +480,13 @@ html[data-theme="dark"] .grain::after {
 }
 
 .reader-toolbar-button.reader-toolbar-next {
-  background: var(--reader-toolbar-accent);
-  color: #080b13;
+  background: #f2f2f2;
+  color: #171719;
   border-color: transparent;
 }
 
 .reader-toolbar-button.reader-toolbar-next:hover {
-  background: #ffd079;
+  background: #dbdbdd;
 }
 
 .reader-toolbar-progress {
@@ -480,13 +498,13 @@ html[data-theme="dark"] .grain::after {
 .reader-toolbar-progress::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 999px;
-  background: linear-gradient(to right, var(--reader-toolbar-accent) var(--reader-progress), #343744 var(--reader-progress));
+  background: linear-gradient(to right, var(--reader-toolbar-accent) var(--reader-progress), var(--reader-toolbar-track) var(--reader-progress));
 }
 
 .reader-toolbar-progress::-moz-range-track {
   height: 5px;
   border-radius: 999px;
-  background: linear-gradient(to right, var(--reader-toolbar-accent) var(--reader-progress), #343744 var(--reader-progress));
+  background: linear-gradient(to right, var(--reader-toolbar-accent) var(--reader-progress), var(--reader-toolbar-track) var(--reader-progress));
 }
 
 .reader-toolbar-progress::-webkit-slider-thumb {

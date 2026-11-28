@@ -73,14 +73,14 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex w-full cursor-default items-center rounded-md py-2 pl-3 pr-9 text-sm outline-none data-[highlighted]:bg-secondary data-[highlighted]:text-foreground data-[selected]:font-medium data-disabled:pointer-events-none data-disabled:opacity-50",
+        "relative flex w-full cursor-default items-center rounded-md py-2 pl-3 pr-9 text-sm outline-none data-[highlighted]:bg-control-hover data-[highlighted]:text-foreground data-[selected]:font-medium data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}
       {...props}
     >
       <SelectPrimitive.ItemText className="min-w-0 flex-1 truncate">{children}</SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator className="absolute right-3">
-        <Check className="size-4 text-primary" aria-hidden="true" />
+        <Check className="size-4 text-foreground" aria-hidden="true" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );

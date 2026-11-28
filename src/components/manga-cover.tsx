@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Star } from "lucide-react";
 import { imageProxyUrl, type Manga } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ export function MangaCover({
   decorative = false,
   className,
   topBadgeContent,
+  showRating = false,
 }: {
   manga: Manga;
   priority?: boolean;
@@ -17,7 +18,12 @@ export function MangaCover({
   decorative?: boolean;
   className?: string;
   topBadgeContent?: { left: string; right: string };
+  showRating?: boolean;
 }) {
+  const rating = typeof manga.rating === "number" && Number.isFinite(manga.rating) && manga.rating > 0
+    ? manga.rating
+    : null;
+
   return (
     <div className={cn("grain relative aspect-[2/3] overflow-hidden rounded-[2px] bg-surface-strong", className)}>
       {manga.cover ? (
@@ -38,6 +44,12 @@ export function MangaCover({
         </div>
       )}
       <div className="pointer-events-none absolute inset-0 border border-foreground/10" />
+      {showRating && rating !== null && (
+        <div className="pointer-events-none absolute right-2 top-2 flex items-center gap-1 rounded-[var(--radius-control)] bg-background/88 px-2 py-1 text-primary backdrop-blur">
+          <Star size={11} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
+          <span className="meta-mono text-[11px] font-semibold text-foreground">{rating.toFixed(1)}</span>
+        </div>
+      )}
       {topBadgeContent && (
         <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-between gap-2">
           {topBadgeContent.left && <span className="meta-mono min-w-0 rounded-[var(--radius-control)] bg-background/88 px-2.5 py-1 text-foreground backdrop-blur">

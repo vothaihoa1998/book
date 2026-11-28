@@ -146,7 +146,7 @@ export function Sheet({
         aria-labelledby={ariaLabelledBy}
         tabIndex={-1}
         className={cn(
-          "absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-3xl border-t border-border bg-background shadow-[0_-12px_40px_rgba(0,0,0,0.18)] outline-none transition-transform duration-200 ease-out",
+          "absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-3xl border-t border-border bg-popover text-foreground shadow-[0_-12px_40px_rgba(0,0,0,0.18)] outline-none transition-transform duration-200 ease-out",
           maxHeightClass,
           opensOnRight && "md:inset-x-auto md:inset-y-0 md:right-0 md:h-dvh md:max-h-dvh md:w-[420px] md:rounded-none md:border-l md:border-t-0",
           panelClassName,
@@ -167,7 +167,7 @@ export function Sheet({
         >
           <span className="block h-1 w-9 rounded-full bg-muted-foreground/40" />
         </div>
-        <button type="button" aria-label="Đóng" onClick={onClose} className="absolute right-3 top-2 z-20 grid size-11 place-items-center rounded-xl text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring">
+        <button type="button" aria-label="Đóng" onClick={onClose} className="absolute right-3 top-2 z-20 grid size-11 place-items-center rounded-xl text-muted-foreground transition hover:bg-control-hover hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring">
           <X size={16} />
         </button>
 
@@ -178,7 +178,7 @@ export function Sheet({
 
         {/* Footer (action buttons) */}
         {footer && (
-          <div className="shrink-0 border-t border-border bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5">
+          <div className="shrink-0 border-t border-border bg-popover px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5">
             {footer}
           </div>
         )}

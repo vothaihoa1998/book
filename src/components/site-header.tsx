@@ -80,8 +80,8 @@ export function SiteHeader({ className, supabaseEnv }: { className?: string; sup
                 className={cn(
                   "rounded-full px-3 py-1.5 transition-colors",
                   active
-                    ? "relative text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:bg-control-hover hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -92,11 +92,11 @@ export function SiteHeader({ className, supabaseEnv }: { className?: string; sup
 
         <InstantSearch className="ml-auto hidden w-[min(30vw,360px)] min-w-[260px] md:block" />
 
-        <div ref={actionGroupRef} className="relative ml-auto flex items-center gap-1 rounded-full border-2 border-foreground p-1 md:ml-0">
+        <div ref={actionGroupRef} className="relative ml-auto flex items-center gap-1 rounded-full border border-border bg-card p-1 md:ml-0">
           <span
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-primary transition-[transform,width,height,opacity] duration-500 ease-in-out",
+              "pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-selected transition-[transform,width,height,opacity] duration-500 ease-in-out",
               activeIndicator ? "opacity-100" : "opacity-0",
             )}
             style={activeIndicator ? {
@@ -117,8 +117,8 @@ export function SiteHeader({ className, supabaseEnv }: { className?: string; sup
             className={cn(
               "relative z-10 rounded-full transition-colors duration-300 ease-in-out",
               selectedAction === "preferences"
-                ? "bg-transparent text-primary-foreground hover:bg-transparent hover:text-primary-foreground"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                ? "bg-transparent text-selected-foreground hover:bg-transparent hover:text-selected-foreground"
+                : "text-muted-foreground hover:bg-control-hover hover:text-foreground",
             )}
             data-header-action="preferences"
             aria-label="Tùy chọn nội dung"
@@ -132,8 +132,8 @@ export function SiteHeader({ className, supabaseEnv }: { className?: string; sup
             className={cn(
               "relative z-10 hidden rounded-full transition-colors duration-300 ease-in-out sm:inline-flex",
               selectedAction === "library"
-                ? "bg-transparent text-primary-foreground hover:bg-transparent hover:text-primary-foreground"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                ? "bg-transparent text-selected-foreground hover:bg-transparent hover:text-selected-foreground"
+                : "text-muted-foreground hover:bg-control-hover hover:text-foreground",
             )}
             data-header-action="library"
             aria-label="Thư viện cá nhân"

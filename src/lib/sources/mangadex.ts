@@ -28,6 +28,15 @@ type MangaDexSingleResponse = {
   data?: MangaDexEntity;
 };
 
+type MangaDexStatisticsResponse = {
+  statistics?: Record<string, {
+    rating?: {
+      average?: number | null;
+      bayesian?: number | null;
+    };
+  }>;
+};
+
 type MangaDexAtHomeResponse = {
   baseUrl: string;
   chapter: {
@@ -186,6 +195,26 @@ function demographics(genres: string[] | undefined) {
   return (genres ?? []).filter((genre) => ["shoujo", "shounen", "seinen", "josei"].includes(genre.toLowerCase()));
 }
 
+async function withMangaDexRatings(manga: Manga[], requestIdentity?: string): Promise<Manga[]> {
+  const ids = unique(manga.map((item) => item.sourceId));
+  if (!ids.length) return manga;
+
+  const qs = queryString({ "manga[]": ids });
+  const response = await fetchJson<MangaDexStatisticsResponse>(
+    `${API}/statistics/manga?${qs}`,
+    { identity: requestIdentity, priority: 2 },
+  ).catch(() => null);
+  if (!response?.statistics) return manga;
+
+  return manga.map((item) => {
+    const rating = response.statistics?.[item.sourceId]?.rating;
+    const average = typeof rating?.average === "number" && Number.isFinite(rating.average)
+      ? rating.average
+      : null;
+    return average !== null ? { ...item, rating: average } : item;
+  });
+}
+
 export async function getPopularMangaDex(limit = 12) {
   const qs = queryString({
     limit,
@@ -195,7 +224,7 @@ export async function getPopularMangaDex(limit = 12) {
     "order[followedCount]": "desc",
   });
   const response = await fetchJson<MangaDexListResponse>(`${API}/manga?${qs}`);
-  return (response.data ?? []).map(mapManga);
+  return withMangaDexRatings((response.data ?? []).map(mapManga));
 }
 
 export async function getRecentMangaDex(limit = 12) {
@@ -209,12 +238,12 @@ export async function getRecentMangaDex(limit = 12) {
   const response = await fetchJson<MangaDexListResponse>(`${API}/manga?${qs}`);
   const manga = response.data ?? [];
   const chapterIds = unique(manga.map((item) => latestChapterId(item)));
-  if (!chapterIds.length) return manga.map(mapManga);
+  if (!chapterIds.length) return withMangaDexRatings(manga.map(mapManga));
 
   const chapterQuery = queryString({ limit: chapterIds.length, "ids[]": chapterIds });
   const chapters = await fetchJson<MangaDexListResponse>(`${API}/chapter?${chapterQuery}`).catch(() => null);
   const byId = new Map(chapters?.data?.map((item) => [item.id, item.attributes]));
-  return manga.map((item) => {
+  const mapped = manga.map((item) => {
     const mapped = mapManga(item);
     const latest = byId.get(latestChapterId(item) ?? "");
     const date = latest?.readableAt ?? latest?.publishAt;
@@ -224,6 +253,7 @@ export async function getRecentMangaDex(limit = 12) {
       updatedAt: typeof date === "string" && Number.isFinite(Date.parse(date)) ? date : mapped.updatedAt,
     };
   });
+  return withMangaDexRatings(mapped);
 }
 
 function latestChapterId(item: MangaDexEntity) {
@@ -253,13 +283,14 @@ export async function searchMangaDex(query: string, options: number | MangaDexSe
     ...searchOrder(normalized.sort),
   });
   const response = await fetchJson<MangaDexListResponse>(`${API}/manga?${qs}`, { identity: requestIdentity, priority: 2 });
-  return {
-    results: (response.data ?? []).map((entity) => {
+  const results = (response.data ?? []).map((entity) => {
       const manga = mapManga(entity);
       const language = normalized.language;
       if (language && language !== "all" && !manga.languages) manga.languages = [language];
       return manga;
-    }),
+    });
+  return {
+    results: await withMangaDexRatings(results, requestIdentity),
     total: response.total ?? 0,
     hasMore: (normalized.page ?? 1) * (normalized.limit ?? limit) < (response.total ?? 0),
   };
@@ -269,7 +300,8 @@ export async function getMangaDex(id: string, requestIdentity?: string) {
   const qs = queryString({ "includes[]": ["cover_art", "author", "artist"] });
   const response = await fetchJson<MangaDexSingleResponse>(`${API}/manga/${encodeURIComponent(id)}?${qs}`, { identity: requestIdentity, priority: 1 });
   if (!response.data) return null;
-  return mapManga(response.data);
+  const [mapped] = await withMangaDexRatings([mapManga(response.data)], requestIdentity);
+  return mapped;
 }
 
 async function fetchMangaDexChapterFeed(mangaId: string, language: string, limit: number, requestIdentity?: string) {

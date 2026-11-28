@@ -57,7 +57,7 @@ export function DiscoverResults({ state, results, hasMore, total, limitations, u
         <button
           type="button"
           onClick={() => setFiltersOpen(true)}
-          className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:bg-secondary"
+          className="flex h-9 items-center gap-2 rounded-lg border border-border bg-secondary px-3 text-sm font-medium hover:bg-control-hover"
         >
           <SlidersHorizontal size={15} /> Bộ lọc {activeCount > 0 && <span className="text-primary">({activeCount})</span>}
         </button>
@@ -88,9 +88,9 @@ export function DiscoverResults({ state, results, hasMore, total, limitations, u
         </p>
         <div className="flex gap-1 rounded-lg border border-border bg-card p-0.5">
           <Link href={hrefFor({ view: "grid" })} scroll={false} aria-label="Xem dạng lưới" aria-current={view === "grid" ? "true" : undefined}
-            className={cn("rounded-md p-2 text-muted-foreground hover:text-foreground", view === "grid" && "bg-secondary text-primary")}><Grid3x3 size={16} /></Link>
+            className={cn("rounded-md p-2", view === "grid" ? "bg-selected text-selected-foreground" : "text-muted-foreground hover:bg-control-hover hover:text-foreground")}><Grid3x3 size={16} /></Link>
           <Link href={hrefFor({ view: "list" })} scroll={false} aria-label="Xem dạng danh sách" aria-current={view === "list" ? "true" : undefined}
-            className={cn("rounded-md p-2 text-muted-foreground hover:text-foreground", view === "list" && "bg-secondary text-primary")}><LayoutList size={16} /></Link>
+            className={cn("rounded-md p-2", view === "list" ? "bg-selected text-selected-foreground" : "text-muted-foreground hover:bg-control-hover hover:text-foreground")}><LayoutList size={16} /></Link>
         </div>
       </div>
 
@@ -124,8 +124,8 @@ export function DiscoverResults({ state, results, hasMore, total, limitations, u
         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((manga) => (
             <li key={manga.id}>
-              <Link href={`/manga/${encodeURIComponent(manga.id)}`} className="group grid h-full grid-cols-[56px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border bg-card p-2.5 hover:border-primary/40">
-                <MangaCover decorative manga={manga} className="rounded-md" />
+              <Link href={`/manga/${encodeURIComponent(manga.id)}`} className="group grid h-full grid-cols-[56px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border bg-card p-2.5 transition-colors hover:bg-secondary">
+                <MangaCover decorative manga={manga} showRating className="rounded-md" />
                 <div className="min-w-0 space-y-1">
                   <p className="meta-mono">{manga.format ? mangaFormatLabels[manga.format] : manga.source}</p>
                   <h2 className="line-clamp-2 text-sm font-semibold">{manga.title}</h2>
@@ -178,7 +178,7 @@ export function DiscoverResults({ state, results, hasMore, total, limitations, u
               {[...DISCOVER_GENRES, ...genres.filter((value) => !DISCOVER_GENRES.some((genre) => genre.value === value)).map((value) => ({ value, label: value }))].map((genre) => (
                 <label key={genre.value} className="cursor-pointer">
                   <input name="genres" type="checkbox" value={genre.value} defaultChecked={genres.includes(genre.value)} className="peer sr-only" />
-                  <span className="inline-block rounded-lg border border-border px-2.5 py-1.5 text-xs peer-checked:border-primary/60 peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline">{genre.label}</span>
+                  <span className="inline-block rounded-lg border border-border bg-chip px-2.5 py-1.5 text-xs text-chip-text transition-colors hover:bg-control-hover peer-checked:bg-selected peer-checked:text-selected-foreground peer-checked:hover:bg-selected peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">{genre.label}</span>
                 </label>
               ))}
             </div>
@@ -190,7 +190,7 @@ export function DiscoverResults({ state, results, hasMore, total, limitations, u
 }
 
 function FilterLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="rounded-md bg-primary/10 px-2 py-1.5 text-primary hover:bg-primary/20">{children} <span aria-hidden="true">×</span></Link>;
+  return <Link href={href} className="rounded-md bg-selected px-2 py-1.5 text-selected-foreground hover:bg-action-hover">{children} <span aria-hidden="true">×</span></Link>;
 }
 
 function FilterSelect({ label, name, value, options }: { label: string; name: string; value: string; options: string[][] }) {

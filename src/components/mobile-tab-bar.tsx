@@ -101,11 +101,11 @@ export function MobileTabBar() {
       <nav className="pointer-events-auto mx-auto flex w-full max-w-120 items-center justify-center" aria-label="Điều hướng chính mobile">
         <div
           ref={containerRef}
-          className="relative flex h-13.5 max-w-[calc(100vw-24px)] items-center justify-center gap-1 rounded-full border border-white/10 bg-[#11131b]/96 p-2 shadow-[0_16px_48px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.08)]"
+          className="relative flex h-13.5 max-w-[calc(100vw-24px)] items-center justify-center gap-1 rounded-full border border-border bg-popover/96 p-2 shadow-[var(--shadow-lift)]"
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute left-0 top-1/2 rounded-full bg-primary shadow-[0_4px_14px_rgba(242,184,75,0.30),0_0_14px_rgba(242,184,75,0.16)]"
+            className="pointer-events-none absolute left-0 top-1/2 rounded-full bg-selected"
             style={{
               width: indicator.width,
               height: PILL_HEIGHT,
@@ -131,8 +131,8 @@ export function MobileTabBar() {
                 className={cn(
                   "relative z-10 flex h-10 shrink-0 items-center justify-center overflow-hidden rounded-full transition-[width,transform,color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
                   isActive
-                    ? "w-28 scale-[1.035] gap-2 bg-primary px-4 text-primary-foreground shadow-[0_6px_14px_rgba(242,184,75,0.22)]"
-                    : "w-11 text-slate-400 hover:scale-105 hover:text-slate-100 active:scale-95",
+                    ? "w-28 scale-[1.035] gap-2 bg-selected px-4 text-selected-foreground"
+                    : "w-11 text-muted-foreground hover:scale-105 hover:bg-control-hover hover:text-foreground active:scale-95",
                 )}
               >
                 <Icon

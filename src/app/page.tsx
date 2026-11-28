@@ -29,7 +29,7 @@ export default async function HomePage() {
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-7 sm:px-6 md:pb-12 md:pt-10">
       <header className="hidden flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-border pb-5">
         <h1 className="font-display text-[2.9rem] font-medium leading-[0.88] tracking-tight sm:text-6xl">Kệ truyện</h1>
-        <Link href="/discover" className="inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85">
+        <Link href="/discover" className="inline-flex items-center gap-2 rounded-full bg-action px-3.5 py-2.5 text-sm font-semibold text-action-foreground transition-colors hover:bg-action-hover">
           <Compass size={16} /> Khám phá
         </Link>
       </header>
@@ -44,7 +44,7 @@ export default async function HomePage() {
           ["isekai", "Isekai"],
           ["horror", "Kinh dị"],
         ].map(([genre, label]) => (
-          <Link key={genre} href={`/discover?genres=${genre}`} className="rounded-full border border-border bg-card px-3.5 py-2 text-sm font-medium transition hover:border-primary/50 hover:text-primary">
+          <Link key={genre} href={`/discover?genres=${genre}`} className="rounded-full border border-border bg-chip px-3.5 py-2 text-sm font-medium text-chip-text transition-colors hover:bg-control-hover">
             {label}
           </Link>
         ))}

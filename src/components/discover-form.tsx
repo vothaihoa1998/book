@@ -1,7 +1,6 @@
 import { Flame, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { AppButton, FilterChip as UiFilterChip, TextField } from "@/components/ui/primitives";
 import { DISCOVER_GENRES } from "@/lib/sources/search-utils";
-import { cn } from "@/lib/utils";
 
 const statuses = [
   { value: "all", label: "Tất cả" },
@@ -60,7 +59,7 @@ export function DiscoverForm({
           <details className="group relative">
             <summary className="inline-flex h-[var(--control-h-lg)] cursor-pointer list-none items-center justify-center gap-2 rounded-[var(--radius-control)] border border-border bg-secondary px-4 text-sm font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
               <SlidersHorizontal size={16} /> Bộ lọc
-              {activeFilterCount > 0 && <span className="rounded-[var(--radius-control)] bg-primary px-2 py-0.5 font-code text-[10px] leading-none text-primary-foreground">{activeFilterCount}</span>}
+              {activeFilterCount > 0 && <span className="rounded-[var(--radius-control)] bg-selected px-2 py-0.5 font-code text-[10px] leading-none text-selected-foreground">{activeFilterCount}</span>}
             </summary>
             <div className="filter-sheet fixed inset-x-3 bottom-3 z-[120] max-h-[78vh] overflow-auto rounded-[var(--radius-sheet)] border border-border bg-popover p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl md:bottom-auto md:left-auto md:right-6 md:top-24 md:max-h-[min(72vh,640px)] md:w-[min(720px,calc(100vw-3rem))] md:rounded-[var(--radius-sheet)] md:p-5 xl:right-[calc((100vw-80rem)/2+1.5rem)]">
               <div className="space-y-5">
@@ -126,10 +125,7 @@ function FilterChip({ type, name, value, label, checked, icon }: { type: "checkb
   return (
     <label className="cursor-pointer">
       <input type={type} name={name} value={value} defaultChecked={checked} className="peer sr-only" />
-      <UiFilterChip active={checked} className={cn(
-        "hover:text-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring peer-checked:bg-primary peer-checked:text-primary-foreground",
-        checked && "bg-primary text-primary-foreground",
-      )}>
+      <UiFilterChip className="hover:bg-control-hover peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring peer-checked:bg-selected peer-checked:text-selected-foreground peer-checked:hover:bg-selected">
         {icon} {label}
       </UiFilterChip>
     </label>
