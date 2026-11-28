@@ -29,6 +29,7 @@ type InstantSearchProps = {
   onNavigate?: () => void;
   defaultQuery?: string;
   filters?: SearchFilterParams;
+  searchPath?: "/" | "/discover";
   limit?: number;
   inputClassName?: string;
   dropdownClassName?: string;
@@ -44,6 +45,7 @@ export function InstantSearch({
   onNavigate,
   defaultQuery = "",
   filters,
+  searchPath = "/",
   limit = 5,
   inputClassName,
   dropdownClassName,
@@ -166,7 +168,7 @@ export function InstantSearch({
     saveToHistory(q);
     setOpen(false);
     onNavigate?.();
-    router.push(discoverSearchHref(q, filters));
+    router.push(discoverSearchHref(q, filters, searchPath));
   }
 
   function clearHistory() {
@@ -215,7 +217,7 @@ export function InstantSearch({
           autoComplete="off"
           spellCheck={false}
           className={cn(
-            "h-9 w-full rounded-full border border-border bg-card pl-9 pr-12 text-[13px] text-foreground placeholder:text-muted-foreground focus-visible:border-input focus-visible:bg-background focus-visible:outline-none",
+            "h-9 w-full rounded-full border border-input bg-card pl-9 pr-12 text-[13px] text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-background focus-visible:outline-none",
             inputClassName,
           )}
         />
@@ -248,7 +250,7 @@ export function InstantSearch({
         <div
           ref={dropdownRef}
           className={cn(
-            "absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[70vh] overflow-y-auto rounded-[var(--radius-card)] border border-border bg-popover p-1.5 shadow-[0_24px_60px_-20px_rgba(60,28,8,0.35)]",
+            "absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[70vh] overflow-y-auto rounded-[var(--radius-card)] border border-border bg-popover p-1.5 shadow-[var(--shadow-lift)]",
             dropdownClassName,
           )}
           aria-label="Gợi ý tìm kiếm"
@@ -274,7 +276,7 @@ export function InstantSearch({
                       onNavigate?.();
                       router.push(`/manga/${encodeURIComponent(m.id)}`);
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-1.5 text-left transition hover:bg-secondary"
+                    className="flex w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-1.5 text-left transition-colors hover:bg-control-hover"
                   >
                     <span className="relative block aspect-[2/3] w-9 shrink-0 overflow-hidden rounded bg-surface-strong ring-1 ring-border">
                       <span className="absolute inset-0 grid place-items-center text-muted-foreground" aria-hidden="true">
@@ -307,7 +309,7 @@ export function InstantSearch({
                 <button
                   type="button"
                   onClick={() => goSearch(query)}
-                  className="mt-1 w-full rounded-[var(--radius-control)] bg-primary px-3 py-2 text-[12px] font-semibold text-primary-foreground transition hover:bg-primary/90"
+                  className="mt-1 w-full rounded-[var(--radius-control)] bg-action px-3 py-2 text-[12px] font-semibold text-action-foreground transition-colors hover:bg-action-hover"
                 >
                   Xem tất cả kết quả cho <span>{query}</span> →
                 </button>
@@ -344,7 +346,7 @@ export function InstantSearch({
                     <button
                       type="button"
                       onClick={() => goSearch(h)}
-                      className="flex w-full items-center gap-2 rounded-[var(--radius-control)] px-2 py-1.5 text-left transition hover:bg-secondary"
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-control)] px-2 py-1.5 text-left transition-colors hover:bg-control-hover"
                     >
                       <Clock size={11} className="text-muted-foreground" />
                       <span className="line-clamp-1 flex-1 text-[12px] text-foreground">{h}</span>
@@ -373,7 +375,7 @@ export function InstantSearch({
                     key={q}
                     type="button"
                     onClick={() => goSearch(q)}
-                    className="group flex min-h-10 min-w-0 items-center gap-2 rounded-full bg-secondary/60 px-3 text-left text-xs font-medium text-muted-foreground transition-colors duration-200 hover:bg-primary/10 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    className="group flex min-h-10 min-w-0 items-center gap-2 rounded-full bg-secondary/60 px-3 text-left text-xs font-medium text-muted-foreground transition-colors duration-200 hover:bg-control-hover hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                     <span className="min-w-0 flex-1 truncate">{q}</span>
                     <ArrowUpRight size={13} className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:text-primary group-hover:opacity-100" aria-hidden="true" />

@@ -53,7 +53,7 @@ export function ThemeToggle({ selected = false, onSelect }: { selected?: boolean
       data-header-action="theme"
       className={`rounded-full transition-colors duration-300 ease-in-out ${
         selected
-          ? "relative z-10 bg-transparent text-primary-foreground hover:bg-transparent hover:text-primary-foreground"
+          ? "relative z-10 bg-transparent text-selected-foreground hover:bg-transparent hover:text-selected-foreground"
           : "text-muted-foreground hover:bg-secondary hover:text-foreground"
       }`}
       suppressHydrationWarning

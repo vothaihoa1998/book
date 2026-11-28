@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { sampleChapters, sampleManga } from "../sample-data";
-import { logSourceFetch, readCache, readCacheWithStatus, writeCache, writeCacheWithStatus } from "../supabase/cache";
+import { deferCacheWork, logSourceFetch, readCache, readCacheWithStatus, writeCache, writeCacheWithStatus } from "../supabase/cache";
 import { type Json } from "../supabase/types";
 import { type Chapter, type HomePayload, makeScopedId, type Manga, type MangaSearchParams, type MangaSearchResult, parseScopedId } from "../types";
 import { withChapterImageTokens, withMangaImageToken } from "../image-proxy-token";
@@ -35,7 +35,7 @@ async function cachedMaybe<T>(
   if (cached) return cached;
 
   const value = await loader();
-  if (value && isCacheable(value)) await writeCache(table, cacheKey, source, value as Json, ttlSeconds);
+  if (value && isCacheable(value)) deferCacheWork(() => writeCache(table, cacheKey, source, value as Json, ttlSeconds));
   return value;
 }
 
@@ -51,7 +51,7 @@ async function cachedList<T>(
   if (cached && cached.length) return cached;
 
   const value = await loader();
-  if (value.length) await writeCache(table, cacheKey, source, value as Json, ttlSeconds);
+  if (value.length) deferCacheWork(() => writeCache(table, cacheKey, source, value as Json, ttlSeconds));
   return value;
 }
 
@@ -79,7 +79,7 @@ export const getHome = cache(async (): Promise<HomePayload> => {
     recent: recentItems,
     errors,
   };
-  if (!errors.length) await writeCache("manga_cache", key, "mixed", payload as unknown as Json, 60 * 30);
+  if (!errors.length) deferCacheWork(() => writeCache("manga_cache", key, "mixed", payload as unknown as Json, 60 * 30));
   return withHomeImageTokens(payload);
 });
 
@@ -99,8 +99,8 @@ type SearchSource = "mangadex" | "otruyen" | "firecrawl";
 
 export const getHomeCollections = cache(async () => {
   const collections = [
-    { id: "completed", title: "Đã hoàn thành", href: "/discover?source=mangadex&language=vi&status=completed&sort=popular", status: "completed" as const, genres: [] as string[] },
-    { id: "romance", title: "Tình cảm", href: "/discover?source=mangadex&language=vi&genres=romance&sort=popular", status: "all" as const, genres: ["romance"] },
+    { id: "completed", title: "Đã hoàn thành", href: "/?source=mangadex&language=vi&status=completed&sort=popular", status: "completed" as const, genres: [] as string[] },
+    { id: "romance", title: "Tình cảm", href: "/?source=mangadex&language=vi&genres=romance&sort=popular", status: "all" as const, genres: ["romance"] },
   ];
   return Promise.all(collections.map(async (collection) => {
     const items = await cachedList("manga_cache", `home:collection:v1:${collection.id}`, "mangadex", 1800, async () => {
@@ -126,10 +126,12 @@ async function runSearchSource(
   const startedAt = Date.now();
   try {
     const payload = await loader();
-    await logSourceFetch(source, target, true, Date.now() - startedAt).catch(() => undefined);
+    const durationMs = Date.now() - startedAt;
+    deferCacheWork(() => logSourceFetch(source, target, true, durationMs));
     return { source, ...payload, error: false };
   } catch {
-    await logSourceFetch(source, target, false, Date.now() - startedAt).catch(() => undefined);
+    const durationMs = Date.now() - startedAt;
+    deferCacheWork(() => logSourceFetch(source, target, false, durationMs));
     return { source, results: [], total: 0, hasMore: false, error: true };
   }
 }
@@ -147,7 +149,7 @@ export const searchMangaWithMeta = cache(async (params: MangaSearchParams = {}):
   const target = normalized.q ? `search:${normalized.q}` : "catalog";
   const sourceResults = await Promise.all(sources.map((source) =>
     runSearchSource(source, target, () => source === "mangadex"
-      ? searchMangaDex(normalized.q, normalized)
+      ? searchMangaDex(normalized.q, normalized, 24, params.requestIdentity)
       : searchOTruyen(normalized.q, normalized)),
   ));
   const errors = sourceResults.filter((source) => source.error).map((source) => source.source as string);
@@ -180,7 +182,7 @@ export const searchMangaWithMeta = cache(async (params: MangaSearchParams = {}):
   };
 
   if (!errors.length && !cacheError) {
-    await writeCacheWithStatus("manga_cache", cacheKey, normalized.source, payload as unknown as Json, 60 * 10);
+    deferCacheWork(() => writeCacheWithStatus("manga_cache", cacheKey, normalized.source, payload as unknown as Json, 60 * 10));
   }
   const visibleResults = await filterRemovedManga(payload.results);
   return { ...payload, results: visibleResults.map(withMangaImageToken) };
@@ -220,13 +222,13 @@ async function tryOtruyenFallbackByTitle(title: string): Promise<Manga | null> {
   }
 }
 
-export const getManga = cache(async (id: string) => {
+export const getManga = cache(async (id: string, requestIdentity?: string) => {
   const parsed = parseScopedId(id);
   let manga: Manga | null = null;
 
   if (parsed.source === "mangadex") {
     manga = await cachedMaybe("manga_cache", `manga:v2:mangadex:${parsed.sourceId}`, "mangadex", 60 * 60 * 24, () =>
-      withFallback(getMangaDex(parsed.sourceId), null),
+      withFallback(getMangaDex(parsed.sourceId, requestIdentity), null),
     );
   }
   if (parsed.source === "otruyen") {
@@ -241,13 +243,13 @@ export const getManga = cache(async (id: string) => {
   return withMangaImageToken(resolved);
 });
 
-export const getChapters = cache(async (mangaId: string, language?: string) => {
+export const getChapters = cache(async (mangaId: string, language?: string, requestIdentity?: string) => {
   const parsed = parseScopedId(mangaId);
   let chapters: Chapter[] = [];
 
   if (parsed.source === "mangadex") {
     chapters = await cachedList("chapter_cache", `chapters:v3:mangadex:${parsed.sourceId}:${language ?? "default"}`, "mangadex", 10 * 60, () =>
-      withFallback(getMangaDexChapters(parsed.sourceId, language), []),
+      withFallback(getMangaDexChapters(parsed.sourceId, language, requestIdentity), []),
     );
   }
   if (parsed.source === "otruyen" && (!language || language === "vi")) {
@@ -274,13 +276,14 @@ export const getChapters = cache(async (mangaId: string, language?: string) => {
   return filterRemovedChapters(chapters);
 });
 
-export const getChapter = cache(async (chapterId: string) => {
+export const getChapter = cache(async (chapterId: string, requestIdentity?: string) => {
   const parsed = parseScopedId(chapterId);
   let chapter: Chapter | null = null;
 
   if (parsed.source === "mangadex") {
-    // MangaDex AtHome page URLs expire and cannot be reused from Supabase.
-    chapter = await withFallback(getMangaDexChapter(parsed.sourceId), null);
+    // MangaDex AtHome page URLs are short-lived and must never be persisted in
+    // Supabase or served after their upstream session expires.
+    chapter = await withFallback(getMangaDexChapter(parsed.sourceId, requestIdentity), null);
   }
   if (parsed.source === "otruyen") {
     chapter = await cachedMaybe("chapter_cache", `chapter:v3:otruyen:${parsed.sourceId}`, "otruyen", 5 * 60, () =>

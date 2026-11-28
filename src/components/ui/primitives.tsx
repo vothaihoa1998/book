@@ -11,13 +11,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:brightness-110",
-        secondary: "border border-border bg-secondary text-foreground hover:border-input hover:bg-surface-elevated",
-        ghost: "text-muted-foreground hover:bg-secondary hover:text-foreground",
-        soft: "bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground",
-        outline: "border border-border bg-card text-foreground hover:bg-secondary",
-        destructive: "bg-danger text-white hover:opacity-90",
-        danger: "bg-danger text-white hover:opacity-90",
+        primary: "bg-action text-action-foreground hover:bg-action-hover",
+        secondary: "border border-border bg-secondary text-foreground hover:bg-control-hover",
+        ghost: "text-muted-foreground hover:bg-control-hover hover:text-foreground",
+        soft: "bg-transparent text-muted-foreground hover:bg-control-hover hover:text-foreground",
+        outline: "border border-border bg-card text-foreground hover:bg-control-hover",
+        destructive: "bg-danger text-action-foreground hover:opacity-90",
+        danger: "bg-danger text-action-foreground hover:opacity-90",
         link: "text-primary underline-offset-2 hover:underline",
       },
       size: {
@@ -207,7 +207,7 @@ CardFooter.displayName = "CardFooter";
    CHIP / FilterChip — single + multi select
    ============================================================ */
 const chipBase =
-  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-secondary px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring";
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-chip px-4 text-sm font-medium text-chip-text transition-colors hover:bg-control-hover peer-checked:bg-selected peer-checked:text-selected-foreground peer-checked:hover:bg-selected peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring";
 
 /** RadioChip — span styled purely via Tailwind peer-checked variant.
  *  Place inside a <label> whose child <input type="radio" class="peer sr-only"> is a SIBLING. */
@@ -228,9 +228,9 @@ export const FilterChip = forwardRef<
   <span
     ref={ref}
     className={cn(
-      "inline-flex items-center gap-2 rounded-full bg-secondary px-4 text-sm font-medium text-muted-foreground transition",
+      "inline-flex items-center gap-2 rounded-full bg-chip px-4 text-sm font-medium text-chip-text transition-colors",
       size === "md" ? "min-h-11 px-4" : "h-8 px-3 text-[12px]",
-      active && "bg-primary text-primary-foreground",
+      active && "bg-selected text-selected-foreground",
       className,
     )}
     {...props}
@@ -274,8 +274,8 @@ export const SegmentButton = forwardRef<
     className={cn(
       "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium leading-5 transition disabled:pointer-events-none disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring min-h-11 rounded-[var(--radius-control)] px-4",
       active
-        ? "bg-primary text-primary-foreground"
-        : "bg-secondary text-muted-foreground hover:text-foreground",
+        ? "bg-selected text-selected-foreground"
+        : "bg-chip text-chip-text hover:bg-control-hover",
       className,
     )}
     {...props}
@@ -418,7 +418,7 @@ export const TabsTrigger = forwardRef<
     data-state={active ? "active" : "inactive"}
     className={cn(
       "inline-flex h-9 items-center justify-center gap-2 rounded-full px-4 text-[13px] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-50",
-      active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+      active ? "bg-selected text-selected-foreground" : "text-muted-foreground hover:bg-control-hover hover:text-foreground",
       className,
     )}
     {...props}

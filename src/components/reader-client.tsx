@@ -87,6 +87,8 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
   const controlsVisible = useRef(true);
   const controlsShownAt = useRef(Number.NEGATIVE_INFINITY);
   const lastActivityAt = useRef(0);
+  const mouseOutsidePage = useRef(false);
+  const lastPointerDownWasMouse = useRef(false);
   const pageRefs = useRef<Array<HTMLElement | null>>([]);
   const resumeAnchor = useRef<ReaderPosition | null>(null);
   const [resumePosition, setResumePosition] = useState<ReaderPosition | null>(null);
@@ -117,10 +119,10 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
   }, []);
 
   const deviceClass: ReaderDeviceClass = narrow ? "mobile" : "desktop";
-  const markControlsActivity = useCallback(() => {
+  const markControlsActivity = useCallback((restart = false) => {
     if (!prefs.autoHide || !controlsVisible.current || panel) return;
     const now = performance.now();
-    if (now - lastActivityAt.current < 400) return;
+    if (!restart && now - lastActivityAt.current < 400) return;
     lastActivityAt.current = now;
     setActivityTick((tick) => tick + 1);
   }, [panel, prefs.autoHide]);
@@ -260,6 +262,7 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
   useEffect(() => {
     if (!ready || !prefs.autoHide || !showControls || panel) return;
     const timeout = window.setTimeout(() => {
+      if (mouseOutsidePage.current) return;
       const focused = document.activeElement;
       if (focused?.matches(":focus-visible") && focused.closest("[data-reader-controls]")) return;
       updateControlsVisibility(false);
@@ -268,17 +271,39 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
   }, [activityTick, panel, prefs.autoHide, prefs.hideDelay, ready, showControls, updateControlsVisibility]);
 
   useEffect(() => {
-    window.addEventListener("pointermove", markControlsActivity, { passive: true });
-    window.addEventListener("pointerdown", markControlsActivity, { passive: true });
-    window.addEventListener("touchstart", markControlsActivity, { passive: true });
-    window.addEventListener("keydown", markControlsActivity);
+    function onPointerActivity(event: PointerEvent) {
+      const isMouse = event.pointerType === "mouse";
+      const isPress = event.type === "pointerdown";
+      if (isPress) lastPointerDownWasMouse.current = isMouse;
+
+      const wasOutside = mouseOutsidePage.current;
+      mouseOutsidePage.current = ready && isMouse &&
+        !(event.target instanceof Element && event.target.closest("[data-reader-page-content]"));
+
+      if (ready && isMouse && !isPress) updateControlsVisibility(true);
+      if (!mouseOutsidePage.current) markControlsActivity(wasOutside || isPress);
+    }
+
+    function onViewportLeave(event: PointerEvent) {
+      if (!ready || event.pointerType !== "mouse") return;
+      mouseOutsidePage.current = true;
+      updateControlsVisibility(true);
+    }
+
+    const onActivity = () => markControlsActivity();
+    window.addEventListener("pointermove", onPointerActivity, { passive: true });
+    window.addEventListener("pointerdown", onPointerActivity, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onViewportLeave);
+    window.addEventListener("touchstart", onActivity, { passive: true });
+    window.addEventListener("keydown", onActivity);
     return () => {
-      window.removeEventListener("pointermove", markControlsActivity);
-      window.removeEventListener("pointerdown", markControlsActivity);
-      window.removeEventListener("touchstart", markControlsActivity);
-      window.removeEventListener("keydown", markControlsActivity);
+      window.removeEventListener("pointermove", onPointerActivity);
+      window.removeEventListener("pointerdown", onPointerActivity);
+      document.documentElement.removeEventListener("pointerleave", onViewportLeave);
+      window.removeEventListener("touchstart", onActivity);
+      window.removeEventListener("keydown", onActivity);
     };
-  }, [markControlsActivity]);
+  }, [markControlsActivity, ready, updateControlsVisibility]);
 
   const jumpToStripPage = useCallback((position: ReaderPosition) => {
     const figure = pageRefs.current[position.pageIndex];
@@ -430,7 +455,7 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
         distance = direction === previousDirection ? distance + Math.abs(delta) : Math.abs(delta);
         previousDirection = direction;
 
-        if (direction > 0 && distance >= 36 &&
+        if (!mouseOutsidePage.current && direction > 0 && distance >= 36 &&
           now - controlsShownAt.current >= prefs.hideDelay * 1000) {
           updateControlsVisibility(false);
           previousDirection = 0;
@@ -590,11 +615,33 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
   const showSideArrows = ready && !strip && prefs.showSideArrows && total > step;
 
   return (
-    <div className={cn(
-      "min-h-dvh bg-background pb-[var(--reader-gutter)] text-foreground [overflow-anchor:none] [--reader-gutter:calc(4.5rem+env(safe-area-inset-bottom))]",
-      `reader-theme-${prefs.theme}`,
-      prefs.reduceMotion && "reader-reduce-motion",
-    )}>
+    <div
+      className={cn(
+        "min-h-dvh bg-background pb-[var(--reader-gutter)] text-foreground [overflow-anchor:none] [--reader-gutter:calc(4.5rem+env(safe-area-inset-bottom))]",
+        `reader-theme-${prefs.theme}`,
+        prefs.reduceMotion && "reader-reduce-motion",
+      )}
+      onClick={(event) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !event.currentTarget.contains(target) ||
+          target.closest("[data-reader-controls], button, a, input, textarea, select, [contenteditable]")) return;
+        if ((window.visualViewport?.scale ?? 1) > 1 || window.getSelection()?.toString()) return;
+        const mouseClick = event.detail > 0 && lastPointerDownWasMouse.current;
+        if (!mouseClick) {
+          if (!target.closest("main")) return;
+          if (narrow && prefs.tapEdges && !strip && controlsVisible.current) {
+            const edge = window.innerWidth * 0.18;
+            const forward = rtl ? event.clientX <= edge : event.clientX >= window.innerWidth - edge;
+            const backward = rtl ? event.clientX >= window.innerWidth - edge : event.clientX <= edge;
+            if (forward || backward) {
+              goToPage(start + (forward ? step : -step));
+              return;
+            }
+          }
+        }
+        updateControlsVisibility(!controlsVisible.current);
+      }}
+    >
       <header
           data-reader-controls
           aria-hidden={!showControls}
@@ -621,20 +668,6 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
         strip ? "max-w-5xl px-2 pt-[var(--reader-gutter)] sm:px-4" : "pt-[var(--reader-gutter)]",
         showSideArrows && "md:px-16",
       )}
-        onClick={(event) => {
-          if (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, [contenteditable]")) return;
-          if ((window.visualViewport?.scale ?? 1) > 1 || window.getSelection()?.toString()) return;
-          if (narrow && prefs.tapEdges && !strip && showControls) {
-            const edge = window.innerWidth * 0.18;
-            const forward = rtl ? event.clientX <= edge : event.clientX >= window.innerWidth - edge;
-            const backward = rtl ? event.clientX >= window.innerWidth - edge : event.clientX <= edge;
-            if (forward || backward) {
-              goToPage(start + (forward ? step : -step));
-              return;
-            }
-          }
-          updateControlsVisibility(!controlsVisible.current);
-        }}
         onTouchStart={(event) => {
           const point = event.touches[0];
           swipe.current = prefs.swipe && event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
@@ -747,7 +780,7 @@ export function ReaderClient({ manga, chapter, chapters, userId, syncedPosition,
         </nav>
       )}
 
-      {(showControls || narrow) && ready && (
+      {ready && (
         <nav
           data-reader-controls
           aria-hidden={!showControls}
@@ -881,7 +914,7 @@ function ReaderChapterArrow({ chapter, current, forward = false }: {
   const action = forward ? "Chương sau" : "Chương trước";
   const Icon = forward ? ArrowRight : ArrowLeft;
   if (!chapter) {
-    return <button type="button" className="reader-toolbar-button rounded-xl" disabled aria-label={action}>
+    return <button type="button" className="reader-toolbar-button rounded-full" disabled aria-label={action}>
       <Icon size={20} aria-hidden="true" />
     </button>;
   }
@@ -893,7 +926,7 @@ function ReaderChapterArrow({ chapter, current, forward = false }: {
       prefetch={false}
       aria-label={label}
       title={label}
-      className={cn("reader-toolbar-button rounded-xl", forward && "reader-toolbar-next")}
+      className={cn("reader-toolbar-button rounded-full", forward && "reader-toolbar-next")}
     ><Icon size={20} aria-hidden="true" /></Link>
   );
 }
@@ -975,12 +1008,13 @@ const ReaderImagePage = memo(function ReaderImagePage({
       data-page={index + 1}
     >
       {failed ? (
-        <div className="grid min-h-40 place-content-center bg-card p-4 text-center text-sm text-foreground">
+        <div data-reader-page-content className="grid min-h-40 place-content-center bg-card p-4 text-center text-sm text-foreground">
           <p>Không tải được trang {index + 1}.</p>
           <button type="button" className="mt-2 text-primary underline" onClick={() => onRetry(index)}>Tải lại ảnh</button>
         </div>
       ) : (
         <img
+          data-reader-page-content
           src={attempt && url.startsWith("/api/") ? `${url}&retry=${attempt}` : url}
           key={attempt}
           width={image.width ?? 800}

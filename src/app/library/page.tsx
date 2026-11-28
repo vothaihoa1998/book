@@ -119,7 +119,7 @@ export default async function LibraryPage({ searchParams }: Props) {
 
       {total === 0 && errors.length === 0 && (
         <EmptyState title="Kệ đọc còn trống" icon={<Rows3 size={22} />} className="mt-10" action={(
-          <AppLinkButton href="/discover">
+          <AppLinkButton href="/#explore">
             Khám phá truyện
           </AppLinkButton>
         )}>
@@ -190,9 +190,10 @@ function TabLink({ href, active, label, count }: { href: string; active: boolean
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={active
-        ? "inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--radius-control)] bg-primary px-4 text-sm font-medium text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-        : "inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--radius-control)] bg-secondary px-4 text-sm font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        ? "inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--radius-control)] bg-selected px-4 text-sm font-medium text-selected-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        : "inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--radius-control)] bg-chip px-4 text-sm font-medium text-chip-text transition-colors hover:bg-control-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       }
     >
       {label} <span className="text-xs opacity-75">{count}</span>
@@ -247,7 +248,7 @@ function ShelfCard({ manga, href, action, meta, progress, icon }: { manga: Manga
             </div>
           </div>
         )}
-        <span className="mt-3 inline-flex h-9 w-fit items-center gap-2 rounded-full bg-primary px-3.5 text-sm font-medium text-primary-foreground shadow-[var(--shadow-soft)]">
+        <span className="mt-3 inline-flex h-9 w-fit items-center gap-2 rounded-full bg-action px-3.5 text-sm font-medium text-action-foreground shadow-[var(--shadow-soft)]">
           {icon} {action}
         </span>
       </div>

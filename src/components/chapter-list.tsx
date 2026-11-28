@@ -248,7 +248,7 @@ export function ChapterList({ chapters, progressByChapter, currentChapterId }: C
           <button
             type="submit"
             disabled={!jumpValue.trim()}
-            className="rounded-full bg-primary px-3 py-1 text-[11px] font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
+            className="rounded-full bg-action px-3 py-1 text-[11px] font-semibold text-action-foreground transition-colors hover:bg-action-hover disabled:opacity-50"
           >
             Đi
           </button>
@@ -342,7 +342,7 @@ export function ChapterList({ chapters, progressByChapter, currentChapterId }: C
                     <Link
                       href={`/read/${encodeURIComponent(chapter.id)}`}
                       prefetch={false}
-                      className={`group grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 transition hover:bg-secondary/50 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:gap-3 sm:px-3 ${isCurrent ? "bg-primary/8" : ""}`}
+                      className={`group grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 transition hover:bg-control-hover sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:gap-3 sm:px-3 ${isCurrent ? "bg-secondary" : ""}`}
                     >
                       <span
                         aria-hidden

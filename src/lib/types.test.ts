@@ -54,7 +54,7 @@ describe("search link helpers", () => {
     }, 5)).toBe("/api/search?q=doraemon&limit=5&source=mangadex&status=completed&sort=relevance&year=2026&genres=action&genres=fantasy");
   });
 
-  it("builds discover search URLs and omits default filters", () => {
+  it("builds home search URLs and omits default filters", () => {
     expect(discoverSearchHref(" doraemon ", {
       source: "mangadex",
       status: "all",
@@ -62,7 +62,11 @@ describe("search link helpers", () => {
       year: "all",
       view: "list",
       genres: ["action"],
-    })).toBe("/discover?q=doraemon&source=mangadex&sort=latest&view=list&genres=action");
+    })).toBe("/?q=doraemon&source=mangadex&sort=latest&view=list&genres=action");
+  });
+
+  it("can keep legacy discover URLs when requested", () => {
+    expect(discoverSearchHref("doraemon", {}, "/discover")).toBe("/discover?q=doraemon");
   });
 });
 

@@ -35,12 +35,12 @@ export function apiSearchHref(query: string, filters: SearchFilterParams = {}, l
   return `/api/search?${params.toString()}`;
 }
 
-export function discoverSearchHref(query: string, filters: SearchFilterParams = {}) {
+export function discoverSearchHref(query: string, filters: SearchFilterParams = {}, path: "/" | "/discover" = "/") {
   const params = new URLSearchParams();
   const q = query.trim();
   if (q) params.set("q", q);
   const defaultSort = q ? "relevance" : "hot";
   appendFilterParams(params, { ...filters, sort: filters.sort === defaultSort ? undefined : filters.sort }, true);
   const search = params.toString();
-  return search ? `/discover?${search}` : "/discover";
+  return search ? `${path}?${search}` : path;
 }
