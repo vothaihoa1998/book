@@ -49,8 +49,6 @@ export default async function DiscoverPage({ searchParams }: Props) {
   const [headerList, user] = await Promise.all([headers(), getVerifiedUser()]);
   const identity = hashIdentifier(user?.id ?? trustedHeadersIp(headerList) ?? "anonymous");
   const { results, meta } = await searchMangaWithMeta({ ...state, requestIdentity: identity });
-  const failed = meta.errors.map((source) => ({ mangadex: "MangaDex", otruyen: "OTruyen", firecrawl: "Firecrawl" })[source] ?? source);
-
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 md:pb-16 md:pt-10">
       <h1 className="break-words font-display text-5xl leading-tight">{state.q ? `Tìm “${state.q}”` : "Khám phá truyện"}</h1>
@@ -60,8 +58,6 @@ export default async function DiscoverPage({ searchParams }: Props) {
         results={results}
         hasMore={meta.hasMore}
         total={meta.total}
-        limitations={meta.sourceLimitations}
-        unavailableSources={failed}
       />
     </main>
   );

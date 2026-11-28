@@ -27,13 +27,11 @@ const LANGUAGES = [["all", "Mọi ngôn ngữ"], ["vi", "Tiếng Việt"], ["en"
 
 export type DiscoverState = MangaSearchFilters & { view: "grid" | "list" };
 
-export function DiscoverResults({ state, results, hasMore, total, limitations, unavailableSources }: {
+export function DiscoverResults({ state, results, hasMore, total }: {
   state: DiscoverState;
   results: Manga[];
   hasMore: boolean;
   total?: number;
-  limitations: string[];
-  unavailableSources: string[];
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { q, source, status, year, releaseYear, sort, language, format, genres, view, page } = state;
@@ -93,12 +91,6 @@ export function DiscoverResults({ state, results, hasMore, total, limitations, u
             className={cn("rounded-md p-2", view === "list" ? "bg-selected text-selected-foreground" : "text-muted-foreground hover:bg-control-hover hover:text-foreground")}><LayoutList size={16} /></Link>
         </div>
       </div>
-
-      {limitations.length > 0 && <p className="mt-3 text-xs text-muted-foreground">{limitations.join(" ")}</p>}
-
-      {results.length > 0 && unavailableSources.length > 0 && (
-        <p className="mt-3 text-sm text-muted-foreground">Tạm thời chưa tải được dữ liệu từ {unavailableSources.join(", ")}.</p>
-      )}
 
       {results.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
